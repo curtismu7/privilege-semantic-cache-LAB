@@ -130,6 +130,16 @@ describe("shell: mode modal, mode toggle, presenter, talk track, reset", () => {
     expect(h.lab.calls.some((c) => c.path === "/api/reset" && c.method === "POST")).toBe(true);
   });
 
+  it("the default Semantic cache page's intro names AirGuard Airlines; another vertical's intro names its own brand", async () => {
+    const user = await h.mount();
+    await waitFor(() => expect(text("head-intro")).toMatch(/In this story the key serves the passenger-chat assistant at AirGuard Airlines\./));
+    await user.selectOptions(screen.getByTestId("vertical-select"), "finance");
+    await waitFor(() => expect(text("head-intro")).toMatch(/at Fabrikam Bank\./));
+    expect(text("head-intro")).not.toMatch(/AirGuard/);
+    await nav(user, "Diagram");
+    expect(text("head-intro")).not.toMatch(/In this story/);
+  });
+
   it("every page has a first-level heading and the page's own intro line", async () => {
     const user = await h.mount();
     for (const p of PAGES) { await nav(user, p); expect(screen.getByTestId("head-intro").textContent.length, p).toBeGreaterThan(30); }
