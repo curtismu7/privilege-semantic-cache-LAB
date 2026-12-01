@@ -1,3 +1,5 @@
+import { HEADER_RULE, REAL_LIMITS } from './realGateway.js';
+
 // The simulation banner: what is simulated, and what is and is not sourced. Shown on every page later (rule 2) and returned by /api/info.
 export const BANNER = 'SIMULATED. Semantic caching runs in this app on a lab clock: no gateway, no embedding model, no Redis, no LLM provider and no network call. '
   + 'The encoder is a stand-in (hashed character n-grams): it is NOT a real embedding model and measures shared text, not meaning. '
@@ -12,6 +14,7 @@ export const UNVERIFIED = Object.freeze([
   'Guard order: the lab runs the guard before the cache lookup. Whether the product runs it before or after is not confirmed.',
   'Redis outage behaviour: the lab shows a named error and makes no model call. Whether the product serves from the model or refuses is not confirmed; the lab claims neither.',
   'Scope limits of the cache (language, tool calls, media, flagged prompts): from the 2026-11-23 deck, a Ping claim that is UNVERIFIED on our tenant. The lab models none of them as a rule (see the scope-limits card on the Limits page).',
+  'How the Privilege gateway reports a semantic cache hit (a header, a field, nothing) is not known to us: beyond one sentence in the 2026-11-21 release notes, everything this lab says about the cache is its own model. Real mode therefore never labels a call hit or miss; it quotes a cache header only when the gateway sent one that says so (Ping claim, UNVERIFIED on our tenant).',
   'The similarity scale, the strictness values, the TTL semantics (a hit does not extend a TTL in the lab) and the entry cap are the lab\'s own.',
 ]);
 
@@ -56,3 +59,26 @@ export const LAB_MODEL = Object.freeze([
   'The vector store stand-in is an in-memory list capped at 100 entries (the oldest goes first). It can be switched off to show an outage: the run then ends in the named error vector_store_unavailable (HTTP 503 in the API), with no model call and no Usage.',
   'All time is the lab clock. The Advance control moves it; nothing waits or sleeps.',
 ]);
+
+// Real mode (spec docs/specs/2026-12-01-real-gateway.md): what it shows, what it does not, and its caps. The one place these are written; the Limits page, the README and the talk track say the same.
+export const REAL_MODE = Object.freeze({
+  claim: 'Ping claim, UNVERIFIED on our tenant',
+  shows: Object.freeze([
+    'The HTTP status of each call, and the wall-clock time the lab measured for it (milliseconds).',
+    `The response text, trimmed to ${REAL_LIMITS.textChars} characters, and the token usage only if the response reports it (the numbers it sent, as it sent them).`,
+    `The response headers on an allowlist, quoted as the gateway sent them. ${HEADER_RULE}`,
+    'The second call\'s latency minus the first (a number), and whether the two response texts are identical (an observation).',
+    'If a cache header the gateway sent says hit or miss: that header, quoted verbatim, as the gateway\'s own words.',
+  ]),
+  doesNotShow: Object.freeze([
+    'Whether a call was served from the gateway\'s cache. Unless the gateway\'s own header says so, the lab says "the gateway did not say whether this was served from cache"; latency and identical text are hints, not proof.',
+    'A similarity score or a strictness from the gateway. The score, the strictness line, HIT and MISS, Usage and Saved on the Cache page are the Mock engine\'s: the lab\'s own model, with a stand-in encoder that is not a real embedding model.',
+    'Which embedding model, vector Redis, strictness or TTL the gateway\'s route uses, and whether the cache is scoped by key only or also by user (an open question).',
+    'Anything the deck\'s scope limits say (English text only; no tool calls, media or flagged prompts): they are a Ping claim, UNVERIFIED on our tenant, and Real does not test them.',
+  ]),
+  caps: Object.freeze([
+    `At most ${REAL_LIMITS.perMinute} gateway calls per minute and ${REAL_LIMITS.perDay} per rolling 24 hours (an ask is two calls). The counters are on the Cache page; a Reset does not clear them.`,
+    `A Real prompt is at most ${REAL_LIMITS.maxPromptChars} characters, each answer is limited to ${REAL_LIMITS.maxTokens} tokens, each call has a ${REAL_LIMITS.timeoutMs / 1000} second deadline and the lab reads at most ${REAL_LIMITS.maxResponseBytes / 1024} KB of a response.`,
+    'One gateway origin only (https, never a private or loopback address), no redirect is followed, and the key is write-only: it is never returned, logged, traced or shown.',
+  ]),
+});

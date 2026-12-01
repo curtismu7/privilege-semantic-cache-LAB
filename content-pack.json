@@ -15,7 +15,7 @@
       "usage",
       "privilege",
       "simulated",
-      "mock-only"
+      "real-gateway"
     ]
   },
   "glossary": [
@@ -52,6 +52,11 @@
       "aliases": [
         "saved"
       ]
+    },
+    {
+      "id": "real-gateway",
+      "term": "Real mode: through the Privilege LLM gateway",
+      "definition": "Real sends two prompts through the owner's Privilege LLM gateway and shows only what it observed: status, time, answer, usage and allowlisted headers. It never labels a call hit or miss unless a header the gateway sent says so (Ping claim, UNVERIFIED on our tenant); the Mock engine stays the lab's own model. Capped at 10 calls a minute and 100 a day."
     },
     {
       "id": "stand-in-encoder",
@@ -224,6 +229,20 @@
       "terms": [
         "unverified-model",
         "deck-scope-limits"
+      ]
+    },
+    {
+      "id": "concept-real",
+      "label": "Real: ask through the gateway",
+      "description": "What Real shows (status, time, answer, usage, allowlisted headers), what it does not (whether a call was served from cache, unless the gateway says so), and its caps.",
+      "group": "concept",
+      "action": {
+        "type": "route",
+        "href": "/#limits"
+      },
+      "terms": [
+        "real-gateway",
+        "unverified-model"
       ]
     },
     {

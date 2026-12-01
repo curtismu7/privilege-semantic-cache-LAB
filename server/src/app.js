@@ -1,12 +1,13 @@
 // The Express API (everything under /api/) and the built web page (web/dist), when there is one.
 // One in-memory lab state per WORKSPACE (rule 13, header X-Workspace, default "default"): a session (lab clock, vector store stand-ins,
 // the mock provider, one key), a run log and the last run (for the what-this-run-left-behind panel). Reset clears one workspace only.
-// Mock only: Real answers 409 with a plain reason (rule 19).
+// Mock and Real (rule 19): Real goes through the owner's Privilege LLM gateway (realGateway.js) and is available only when its settings are there;
+// otherwise POST /api/mode real answers 409 with a plain reason.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { BANNER, DECK_SCOPE, LAB_MODEL, OPEN_QUESTIONS, SOURCED, UNVERIFIED } from './banner.js';
+import { BANNER, DECK_SCOPE, LAB_MODEL, OPEN_QUESTIONS, REAL_MODE, SOURCED, UNVERIFIED } from './banner.js';
 import { BOUNDS } from './bounds.js';
 import { DEFAULT_CONFIG, SAVED_UNIT, STORE_IDS, validateConfig, validatePrompt } from './cache.js';
 import { runChecks as defaultChecks } from './checks.js';
@@ -19,6 +20,7 @@ import { createHealth } from './health.js';
 import { runPrompt, usageView } from './path.js';
 import { MAX_RUNS, STREAMS, buildRunRecord, decisionLine, eventsFor, scenarioRuns, spanMs } from './runObs.js';
 import { RunObsError } from './runObservability.js';
+import { REAL_LIMITS, createRealGateway } from './realGateway.js';
 import { exchangesFor } from './runTrace.js';
 import { jsonWritesOnly, makeHostCheck, sameOriginWrites } from './safety.js';
 import { SCENARIOS, describeScenarios, findScenario, runScenario } from './scenarios.js';
@@ -29,7 +31,6 @@ import { buildTalkTrack } from './talkTrack.js';
 import { WorkspaceError, createWorkspaces, workspaceFrom } from './workspaces.js';
 
 const { version } = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../package.json'), 'utf8'));
-const NOT_REAL = 'Real mode is not built yet. It needs a tenant running the 2026-11-21 release and an owner-run, read-only read; until then this lab is Mock only.';
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../web/dist');
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -47,10 +48,14 @@ function createLabState() {
 
 const sayLine = (line) => process.stdout.write(`${line}\n`);
 
+// netguard: the process's guard (index.js passes it); Real lets exactly one host through it, and only while Real is on.
+// gatewayTestOverride: TESTS ONLY, an argument and never a setting (loopback http to a fake gateway). index.js never passes it.
 export function createApp({
-  env = process.env, runChecks = () => defaultChecks(env), customer = loadCustomerConfig({ env }), log = sayLine, now = Date.now, distDir = DIST,
-  health = createHealth({ demoId: 'privilege-semantic-cache-lab', demoName: 'Privilege Semantic Cache LAB', version, runChecks, allPassed, mockOnly: () => true }),
+  env = process.env, runChecks = () => defaultChecks(env), customer = loadCustomerConfig({ env }), log = sayLine, now = Date.now, distDir = DIST, netguard = null, gatewayTestOverride = null,
+  gateway = createRealGateway({ env, now, log, testOverride: gatewayTestOverride }),
+  health = createHealth({ demoId: 'privilege-semantic-cache-lab', demoName: 'Privilege Semantic Cache LAB', version, runChecks, allPassed, mockOnly: () => !gateway.available() }),
 } = {}) {
+  netguard?.allowWhile(() => gateway.allowedHost());
   const app = express();
   app.disable('x-powered-by');
   app.use(makeHostCheck(env));
@@ -92,7 +97,7 @@ export function createApp({
     const ws = wsOf(req, res);
     res.json({
       app: 'privilege-semantic-cache-lab', version, tier: 'Demo',
-      source: 'mock', mode: 'mock', realAvailable: false, realReason: NOT_REAL,
+      source: gateway.mode.get(), mode: gateway.mode.get(), realAvailable: gateway.available(), realReason: gateway.reason(), realMode: REAL_MODE,
       banner: BANNER, unverified: UNVERIFIED, sourced: SOURCED, deckScope: DECK_SCOPE, labModel: LAB_MODEL, openQuestions: OPEN_QUESTIONS,
       encoder: { label: ENCODER_LABEL, embeddingModels: EMBEDDING_MODEL_IDS, vectorStores: STORE_IDS },
       savedUnit: SAVED_UNIT, bounds: BOUNDS, scenarios: SCENARIOS.map((s) => s.id), runsSinceReset: ws.runLog.count(),
@@ -106,9 +111,29 @@ export function createApp({
     if (keys.length !== 1 || keys[0] !== 'source' || typeof body.source !== 'string') {
       return res.status(400).json({ error: 'bad_request', message: 'send exactly { "source": "mock" } or { "source": "real" }' });
     }
-    if (body.source === 'mock') return res.json({ source: 'mock', realAvailable: false });
-    if (body.source === 'real' || body.source === 'live') return res.status(409).json({ error: 'real_not_available', message: NOT_REAL });
-    return res.status(400).json({ error: 'bad_request', message: 'source must be "mock" or "real"' });
+    const r = gateway.mode.set(body.source);
+    if (!r.ok) return res.status(r.status).json({ error: r.error, message: r.message });
+    return res.json({ source: r.source, realAvailable: gateway.available() });
+  });
+
+  // Real: what the gateway panel needs (settings state, caps and counters, the scripted pairs). Never the key.
+  app.get('/api/real', (_req, res) => res.json(gateway.status()));
+
+  // Two prompts, one after the other, through the gateway. Real only. A refusal from the gateway is data in a 200; a refusal by the lab (not Real, a bad
+  // prompt, a cap) is a named error.
+  app.post('/api/real/ask', async (req, res, next) => {
+    try {
+      if (gateway.mode.get() !== 'real') throw new LabError('real_not_active', gateway.available() ? 'Real is not on. Press Real in the header first.' : gateway.reason(), 409);
+      const b = onlyFields(req.body, ['first', 'second'], 'ask');
+      for (const p of [b.first, b.second]) {
+        validatePrompt(p);
+        if (p.length > REAL_LIMITS.maxPromptChars) throw invalidPrompt(`a Real prompt is at most ${REAL_LIMITS.maxPromptChars} characters (every character is billed)`);
+        if (!embed(DEFAULT_CONFIG.embeddingModel, p)) throw invalidPrompt('prompt has no letters or digits to encode');
+      }
+      const out = await gateway.ask(b.first, b.second);
+      if (out.refused) throw new LabError(out.refused.code, out.refused.message, out.refused.status);
+      res.json(out.result);
+    } catch (e) { next(e); }
   });
 
   app.get('/api/scenarios', (_req, res) => res.json({ banner: BANNER, scenarios: describeScenarios() }));

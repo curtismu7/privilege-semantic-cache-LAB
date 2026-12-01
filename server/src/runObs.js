@@ -82,5 +82,5 @@ export const spanMs = (events, baseMs) => events.reduce((m, e) => Math.max(m, Da
 // Where a run leaves logs and where they could stream (rule 27: the README says the same). The lab reads no log and claims no product logged anything.
 export const STREAMS = Object.freeze([
   { product: 'This lab (stdout)', lives: 'one line per decision on the lab\'s standard output (docker logs)', streams: 'a collector could ship it to a log index; this lab does not' },
-  { product: 'The Privilege gateway', lives: 'not read by this lab (no Real mode yet)', streams: 'the Privilege SIEM export; whether the product logs a cache hit or a miss is UNVERIFIED' },
+  { product: 'The Privilege gateway', lives: 'not read by this lab (Real shows a few response headers of its own calls, never the gateway\'s logs)', streams: 'the Privilege SIEM export; whether the product logs a cache hit or a miss is UNVERIFIED' },
 ]);

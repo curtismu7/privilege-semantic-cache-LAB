@@ -32,12 +32,12 @@ test('GET /api/health is demo-health/1 and ready', async () => {
   assert.equal(j.demo.id, 'privilege-semantic-cache-lab');
 });
 
-test('GET /api/info: mock, Real not available with a plain reason, banner, UNVERIFIED list, and the open-question card', async () => {
+test('GET /api/info: mock, Real not available (no settings) with a plain reason that names them, banner, UNVERIFIED list, and the open-question card', async () => {
   const j = await (await fetch(`${base}/api/info`)).json();
   assert.equal(j.source, 'mock');
   assert.equal(j.mode, 'mock');
   assert.equal(j.realAvailable, false);
-  assert.match(j.realReason, /not built yet/);
+  assert.match(j.realReason, /needs PSC_LLM_GATEWAY_URL .* and PSC_LLM_VIRTUAL_KEY/);
   assert.match(j.banner, /UNVERIFIED/);
   assert.match(j.encoder.label, /not a real embedding model/);
   assert.equal(j.unverified.length >= 4, true);
@@ -47,15 +47,14 @@ test('GET /api/info: mock, Real not available with a plain reason, banner, UNVER
   assert.deepEqual(j.scenarios, SCENARIOS.map((s) => s.id));
 });
 
-test('POST /api/mode: mock is fine, real and live are refused with a plain message, anything else is a 400', async () => {
+test('POST /api/mode: mock is fine, real is refused with the plain reason while the settings are missing (the Real switch itself is in real.test.js), live is not a mode, anything else is a 400', async () => {
   assert.equal((await post('/api/mode', { source: 'mock' })).status, 200);
-  for (const source of ['real', 'live']) {
-    const r = await post('/api/mode', { source });
-    assert.equal(r.status, 409);
-    const j = await r.json();
-    assert.equal(j.error, 'real_not_available');
-    assert.match(j.message, /not built yet/);
-  }
+  const r = await post('/api/mode', { source: 'real' });
+  assert.equal(r.status, 409);
+  const j = await r.json();
+  assert.equal(j.error, 'real_not_available');
+  assert.match(j.message, /needs PSC_LLM_GATEWAY_URL/);
+  assert.equal((await post('/api/mode', { source: 'live' })).status, 400);
   for (const body of [{}, { source: 'moon' }, { source: 5 }, { source: 'mock', x: 1 }, [], 'x']) assert.equal((await post('/api/mode', body)).status, 400, JSON.stringify(body));
 });
 

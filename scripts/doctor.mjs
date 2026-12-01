@@ -22,7 +22,7 @@ try {
   const { createApp, startHttpServer } = await load('server/src/app.js');
   const { SCENARIOS } = await load('server/src/scenarios.js');
   const { validateConfig } = await load('server/src/customer.js'); // the doctor never reads the author's own customer.config.json
-  const app = createApp({ customer: validateConfig({}), log: () => {} }); // no stdout lines from the doctor's own runs
+  const app = createApp({ env: {}, customer: validateConfig({}), log: () => {} }); // no stdout lines from the doctor's own runs; no Real settings, so the doctor never calls a gateway
   const { server, url } = await startHttpServer({ port: 0, host: '127.0.0.1', app });
   try {
     const base = url.replace(/\/$/, '');
@@ -32,9 +32,11 @@ try {
     const health = await (await fetch(`${base}/api/health`)).json();
     report(health.schema === 'demo-health/1' ? 'pass' : 'fail', 'http-health', `schema ${health.schema}`);
     const info = await (await fetch(`${base}/api/info`)).json();
-    report(info.source === 'mock' && info.realAvailable === false ? 'pass' : 'fail', 'http-info', 'mock, Real not available');
-    const live = await post('/api/mode', { source: 'live' });
-    report(live.status === 409 ? 'pass' : 'fail', 'http-mode', `a switch to live is refused (${live.status})`);
+    report(info.source === 'mock' && info.realAvailable === false && /PSC_LLM_GATEWAY_URL/.test(info.realReason) ? 'pass' : 'fail', 'http-info', 'mock, Real not available (no settings), with a reason that names them');
+    const real = await post('/api/mode', { source: 'real' });
+    report(real.status === 409 && real.json.error === 'real_not_available' ? 'pass' : 'fail', 'http-mode', `a switch to Real without its settings is refused (${real.status})`);
+    const ask = await post('/api/real/ask', { first: 'a one', second: 'a two' });
+    report(ask.status === 409 ? 'pass' : 'fail', 'http-real-ask', `a gateway call in Mock is refused (${ask.status})`);
     for (const sc of SCENARIOS) {
       const r = await post(`/api/scenario/${sc.id}`);
       report(r.status === 200 && r.json.ok ? 'pass' : 'fail', `http-scenario:${sc.id}`, `${r.json.checks?.length ?? 0} expected results through the API`);

@@ -1,6 +1,6 @@
 # privilege-semantic-cache-LAB spec
 
-**Status:** step 2 (web UI, presenter mode, talk track, content pack, Docker) built, Mock only   **Owner:** Curtis Muir (decides)   **Source:** two sources. The 2026-11-21 vendor release notes (the key settings) and the 2026-11-23 deck (the scope limits of the cache, a Ping claim UNVERIFIED on our tenant); expands "Lab 2" of the model-gateway labs spec. Everything the notes do not say is **UNVERIFIED (lab model)** and the lab shows that label.
+**Status:** step 2 (web UI, presenter mode, talk track, content pack, Docker) built; Real mode added 2026-12-01 (see `docs/specs/2026-12-01-real-gateway.md`)   **Owner:** Curtis Muir (decides)   **Source:** two sources. The 2026-11-21 vendor release notes (the key settings) and the 2026-11-23 deck (the scope limits of the cache, a Ping claim UNVERIFIED on our tenant); expands "Lab 2" of the model-gateway labs spec. Everything the notes do not say is **UNVERIFIED (lab model)** and the lab shows that label.
 
 ## Goal
 Show per-key semantic caching: a similar prompt is answered from the key's cache, and the Usage view shows Requests, From cache and Saved. The notes say each LLM key names its own embedding model and vector Redis, a match strictness and a TTL; that is all the release notes source. The 2026-11-23 deck adds scope limits (see "Not modelled").
@@ -21,7 +21,7 @@ Everything. The encoder is a deterministic stand-in (hashed character n-grams, n
 Also: encoder determinism; a paraphrase scores above an unrelated prompt on a 16-triple table for every model id; a score equal to the strictness is a hit.
 
 ## API (all under `/api/`)
-`GET /health` (demo-health/1), `GET /info` (mode mock, realAvailable false with a plain reason, banner, UNVERIFIED list, `openQuestions`), `POST /mode` (refuses real and live), `GET /scenarios`, `POST /scenario/:id`, `GET|PUT /key` (embeddingModel, vectorRedis, strictness 0..1, ttlMs), `POST /run {prompt, guardBlocked?}`, `POST /clock/advance {ms}`, `GET /usage`, `POST /reset`.
+`GET /health` (demo-health/1), `GET /info` (source, realAvailable and the plain realReason, banner, UNVERIFIED list, `openQuestions`), `POST /mode` (mock; real, 409 with the reason while its settings are missing), `GET /real`, `POST /real/ask` (Real only), `GET /scenarios`, `POST /scenario/:id`, `GET|PUT /key` (embeddingModel, vectorRedis, strictness 0..1, ttlMs), `POST /run {prompt, guardBlocked?}`, `POST /clock/advance {ms}`, `GET /usage`, `POST /reset`.
 Step 2 adds, all bounded and same-origin: `PUT /store {store, available}` (a vector store outage toggle), `PUT /provider {state}` (the mock model's state), `POST /similarity {a, b, embeddingModel?}` (read-only score of a pair: no lookup, no Usage, no clock), `GET /story`, `GET /diagram?name=`, `GET /run-observability`. State is per workspace (`X-Workspace`).
 
 ## Unhappy paths (each has a test)
@@ -39,8 +39,11 @@ Is the cache scoped by key only, or also by user? **No cross-user leak scenario 
 ## Web (step 2)
 Pages: Semantic cache (the key form, the similarity view with a movable strictness line, the prompt box, the nine scenarios, clock, store and provider controls, then the verdict first, Usage, the trace and what the run left behind), Diagram (`semantic-cache`, loaded by name from diagram-studio data), Stories and talk track (nine stories as data with `{{cast}}` tokens and four vertical packs, default airlines), Limits (UNVERIFIED). The open question on the cache scope is a card with no result. The Mock or Real modal (shared `mode-modal`, replaces the old simulation banner) opens the page; Mock/Real toggle in the header, Real disabled with the plain reason.
 
+## Real mode
+See `docs/specs/2026-12-01-real-gateway.md`: Real goes through the owner's Privilege LLM gateway and shows only what it observed; it never labels a call hit or miss unless a gateway header says so. The Mock engine above is unchanged.
+
 ## Out of scope
-Real embeddings or Redis; Real mode (owner-run, read-only, built after Mock; the toggle stays disabled with a plain reason); story mode; the shelf registry entry, proxy route, submodule pin and release (step 3, owner-gated); ports and repos (the port 7847 is PROVISIONAL, claimed provisionally and not registered).
+Real embeddings or Redis; story mode; the shelf registry entry, proxy route, submodule pin and release (step 3, owner-gated); ports and repos (the port 7847 is PROVISIONAL, claimed provisionally and not registered).
 
 ## Verification
 `npm test` on Node 26 (Air); `npm run doctor`; vendored kit pin test; history scan 0 and gitleaks clean; mutation checks on the six core rules.

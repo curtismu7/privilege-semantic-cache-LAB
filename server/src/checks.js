@@ -5,6 +5,7 @@ import { BANNER, DECK_SCOPE, OPEN_QUESTIONS } from './banner.js';
 import { validateConfig } from './cache.js';
 import { nodeCheck } from './doctor.js';
 import { checkPin, PIN_FILE } from './pin.js';
+import { gatewaySelfTest, readRealSettings } from './realGateway.js';
 import { assertBindAllowed, bindHost, resolvePort } from './safety.js';
 import { SCENARIOS, runScenario } from './scenarios.js';
 import { STORIES, scanStories } from './stories.js';
@@ -31,6 +32,9 @@ export function runChecks(env = process.env) {
       && refused(() => validateConfig(JSON.parse('{"__proto__":{"x":1}}'))),
     detail: 'strictness outside 0 to 1, a zero or negative TTL and a prototype key are refused',
   })));
+  // Real mode (spec docs/specs/2026-12-01-real-gateway.md): the URL policy is checked on synthetic inputs (no network), and the settings are reported without a value.
+  checks.push(attempt('real-url-policy', () => { const t = gatewaySelfTest(); return { ok: t.ok, detail: t.ok ? `${t.checks.length} synthetic URLs and calls: https only, a public host, one origin, Mock allows none` : `failed: ${t.checks.filter((c) => !c.ok).map((c) => c.name).slice(0, 3).join('; ')}` }; }));
+  { const r = readRealSettings(env); checks.push({ id: 'real-settings', level: 'info', detail: r.available ? 'Real is configured (the gateway URL and the key are set; the key is never shown)' : r.reason }); }
   checks.push(attempt('open-questions', () => ({
     ok: OPEN_QUESTIONS.some((q) => q.id === 'cache-scope-per-user' && q.result === null && q.status === 'open') && !SCENARIOS.some((s) => /user|principal|leak/i.test(s.id)),
     detail: 'the per-user cache scope is an open-question card with no result, and no scenario answers it',

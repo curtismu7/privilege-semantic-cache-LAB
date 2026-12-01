@@ -12,13 +12,21 @@ The story is told for {{castBrand}}, an invented example. The verticals change t
 
 ## What is simulated, and what is not
 
-Everything is simulated: the gateway, the embedding model, the vector Redis, the model provider and time. Nothing leaves this machine, and a guard refuses any outbound call. Real mode is not built; its toggle is disabled with the reason.
+Everything is simulated in Mock: the gateway, the embedding model, the vector Redis, the model provider and time. In Mock the lab makes no outbound call and a guard refuses any. In Real the lab sends your prompts through your own Privilege LLM gateway (next section); the Mock engine on the same page stays simulated whatever the header says, and its HIT and MISS are this lab's own model.
 
 Say plainly that the encoder is a stand-in. It hashes character groups into numbers and compares them; it is not a real embedding model and it measures shared words, not meaning. A paraphrase scores high here only when it reuses words. Do not let anyone read a score on this page as a measure of how a real embedding model would rate the pair.
 
 Say also what the lab does not know: how the product computes Saved, whether it runs the guard before or after the lookup, and what it does when the Redis is down. The Limits page lists each of these.
 
 The cache scope is an open question, not an answer: whether the cache is per key only or also per user is not confirmed, so the lab shows a question card and no result. Do not build a story around it.
+
+## Real: ask through your gateway
+
+Say which mode you are in first: the header and the modal say MOCK or REAL. Real is available only when the owner has put the gateway's https origin and an llm-scoped agent key in the lab's own .env; otherwise the toggle is disabled and says which setting is missing. In Real, pick a scripted pair (a question and a rewording, the same text twice, or two unrelated questions) or type your own, and press Ask: the lab sends the two prompts one after the other and shows only what it observed for each call: the HTTP status, the time it measured, the answer (trimmed), the token usage if the response reports it, and a few response headers (any header with "cache" in its name, and request ids), quoted as the gateway sent them. Then it shows the second call's time minus the first, as a number, and whether the two answers are identical.
+
+Say plainly what it does not show. How the Privilege gateway reports a semantic cache hit is not known to us: beyond one sentence in the release notes, everything the lab says about the cache is its own model. So the lab never labels a call a hit or a miss. If a cache header the gateway sent says hit or miss, the page quotes that header as the gateway's own words; otherwise it says the gateway did not say, and that latency and identical text are hints, not proof. Every product claim here is a Ping claim, UNVERIFIED on our tenant. Point out that the Mock engine below the panel is a separate, simulated thing with a stand-in encoder.
+
+Mention the caps: ten gateway calls a minute and a hundred in a rolling 24 hours (an ask is two calls), prompts of at most 2000 characters and short answers, because every call is billed to the key's owner. If the gateway rejects the key, the page says so and stays in Real.
 
 ## Scope limits from the 2026-11-23 deck: not modelled
 
