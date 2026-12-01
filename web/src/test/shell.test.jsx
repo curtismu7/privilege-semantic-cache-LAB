@@ -93,6 +93,12 @@ describe("shell: mode modal, mode toggle, presenter, talk track, reset", () => {
     expect(screen.queryByTestId("mode-modal")).toBeNull(); // the mode is not known (the load failed): no MOCK or REAL label is claimed
   });
 
+  it("presenter mode on the Limits page also says the 2026-11-23 deck scope-limits section", async () => {
+    const user = await h.mount({ page: "limits" });
+    await user.click(await screen.findByTestId("presenter"));
+    expect(screen.getByTestId("presenter-say")).toHaveTextContent(/2026-11-23 deck.*English text only/s);
+  });
+
   it("presenter mode shows the talk-track line for the page; P toggles and Escape leaves", async () => {
     const user = await h.mount();
     await user.click(screen.getByTestId("presenter"));

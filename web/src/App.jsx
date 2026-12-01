@@ -32,7 +32,7 @@ const PAGE_INTRO = {
   limits: "What the release notes say, the deck's scope limits (a Ping claim, not modelled), and what is this lab's own model. The cache scope is an open question.",
 };
 // Which talk-track items the presenter sees on each page (ids from the server's talkTrack). The Cache page shows the story of the scenario in view.
-const PRESENTER_TALK = { diagram: ["what-is-simulated-and-what-is-not"], limits: ["what-is-simulated-and-what-is-not"], stories: ["before-you-start"] };
+const PRESENTER_TALK = { diagram: ["what-is-simulated-and-what-is-not"], limits: ["what-is-simulated-and-what-is-not", "scope-limits-from-the-2026-11-23-deck-not-modelled"], stories: ["before-you-start"] };
 const THEME_KEY = "psc.theme";
 const FONT_KEY = "psc.font";
 const THEMES = ["auto", "light", "dark"];
