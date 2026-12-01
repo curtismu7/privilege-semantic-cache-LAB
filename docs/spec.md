@@ -1,9 +1,9 @@
 # privilege-semantic-cache-LAB spec
 
-**Status:** step 2 (web UI, presenter mode, talk track, content pack, Docker) built, Mock only   **Owner:** Curtis Muir (decides)   **Source:** the 2026-11-21 vendor release notes (the only source); expands "Lab 2" of the model-gateway labs spec. Everything the notes do not say is **UNVERIFIED (lab model)** and the lab shows that label.
+**Status:** step 2 (web UI, presenter mode, talk track, content pack, Docker) built, Mock only   **Owner:** Curtis Muir (decides)   **Source:** two sources. The 2026-11-21 vendor release notes (the key settings) and the 2026-11-23 deck (the scope limits of the cache, a Ping claim UNVERIFIED on our tenant); expands "Lab 2" of the model-gateway labs spec. Everything the notes do not say is **UNVERIFIED (lab model)** and the lab shows that label.
 
 ## Goal
-Show per-key semantic caching: a similar prompt is answered from the key's cache, and the Usage view shows Requests, From cache and Saved. The notes say each LLM key names its own embedding model and vector Redis, a match strictness and a TTL; that is all that is sourced.
+Show per-key semantic caching: a similar prompt is answered from the key's cache, and the Usage view shows Requests, From cache and Saved. The notes say each LLM key names its own embedding model and vector Redis, a match strictness and a TTL; that is all the release notes source. The 2026-11-23 deck adds scope limits (see "Not modelled").
 
 ## What is simulated
 Everything. The encoder is a deterministic stand-in (hashed character n-grams, normalised, cosine), **not a real embedding model**: it measures shared text, not meaning. The model is the kit's provider stub; the vector Redis is an in-memory stand-in that can be switched off; time is the kit's lab clock. No network.
@@ -29,6 +29,9 @@ Empty, blank, non-string, no-letters and over-20000-character prompts (`invalid_
 
 ## UNVERIFIED (lab model, listed on the page)
 How Saved is computed (the lab counts output tokens); the cache scope (the lab scopes per key, embedding model and store); guard order (the lab runs the guard first); Redis outage behaviour (the lab shows a named error and claims neither fail-open nor fail-closed); the similarity scale, TTL semantics (a hit does not extend a TTL), the entry cap.
+
+## Not modelled: the deck's scope limits (Ping claim, UNVERIFIED on our tenant)
+The 2026-11-23 deck says the semantic cache serves answers for equivalent English text only, and excludes tool calls, media and flagged prompts. The lab models none of these as a rule: no language rule (the stand-in encoder has no notion of language), no tool-call input, no media input. The only flagged-prompt path is the "guard blocks this prompt" box (scenario 8), the lab's own invention. No scenario is added for these four: the engine has no tool-call, media or language input, so a scenario would be invented behaviour. They are listed, as `DECK_SCOPE` in `server/src/banner.js`, on the Limits page (card `limits-deck-scope`), in `GET /api/info` as `deckScope`, in the talk track and in the content pack. Nothing is claimed as measured, and the lab claims neither fail-open nor fail-closed for a Redis outage.
 
 ## Open question (card, no result)
 Is the cache scoped by key only, or also by user? **No cross-user leak scenario is built** until the owner confirms the scoping. `GET /api/info` carries the question in `openQuestions`.

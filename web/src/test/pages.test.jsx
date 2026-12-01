@@ -4,7 +4,7 @@ import { STORIES } from "../../../server/src/stories.js";
 import { VERTICALS } from "../../../server/src/cast.js";
 import { SCENARIOS } from "../../../server/src/scenarios.js";
 import { rawDiagram } from "../../../server/src/diagramData.js";
-import { UNVERIFIED, SOURCED, LAB_MODEL, OPEN_QUESTIONS } from "../../../server/src/banner.js";
+import { UNVERIFIED, SOURCED, LAB_MODEL, OPEN_QUESTIONS, DECK_SCOPE } from "../../../server/src/banner.js";
 import { jsonResponse } from "./harness.js";
 import { nav, screen, text, useLabHarness, waitFor, within } from "./util.jsx";
 
@@ -53,6 +53,16 @@ describe("Limits page: what the release notes say versus the lab's model", () =>
     expect(OPEN_QUESTIONS).toHaveLength(1);
     expect(text("limits-real-reason")).toMatch(/not built yet/);
     expect(SOURCED).toHaveLength(4);
+  });
+
+  it("shows the 2026-11-23 deck's scope limits as a Ping claim, UNVERIFIED on our tenant and not modelled: English only, no tool calls, media or flagged prompts", async () => {
+    await h.mount({ page: "limits" });
+    const card = await screen.findByTestId("limits-deck-scope");
+    expect(within(screen.getByTestId("limits-deck-scope-list")).getAllByRole("listitem").map((li) => li.textContent)).toEqual([...DECK_SCOPE]);
+    for (const re of [/Ping claim/, /UNVERIFIED on our tenant/, /2026-11-23/, /English/, /tool calls/i, /media/i, /flagged prompts/i, /Not modelled/, /lab's invention|lab's own invention/]) expect(card.textContent + document.body.textContent).toMatch(re);
+    expect(card.textContent).toMatch(/measured none of them/);
+    expect(text("limits-sourced")).toMatch(/the only other Ping claim/); // the sourced card no longer says it holds the only claims
+    expect(card.textContent).not.toMatch(/fail-open|fail-closed/);
   });
 });
 

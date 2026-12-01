@@ -21,7 +21,7 @@ export const PAGES = [
 ];
 // The Real-or-mock modal's lines (it replaces the old simulation banner). The server still sends its own `banner` in /api/info (server tests and the doctor pin it); the page no longer reads it.
 export const MODE_LINES = {
-  mock: "Everything here is simulated: a mock gateway, a stand-in encoder that is NOT a real embedding model, a vector store stand-in, a mock model and a lab clock, with no network call. Only what the 2026-11-21 release notes say is sourced; everything else is this lab's own model and UNVERIFIED.",
+  mock: "Everything here is simulated: a mock gateway, a stand-in encoder that is NOT a real embedding model, a vector store stand-in, a mock model and a lab clock, with no network call. Two sources only: the 2026-11-21 release notes (the key settings) and the 2026-11-23 deck (the scope limits of the cache, a Ping claim UNVERIFIED on our tenant, not modelled here). Everything else is this lab's own model and UNVERIFIED.",
   real: "Real is one read-only look at a tenant running the 2026-11-21 release, owner-run, and it is not built yet. Everything else on this page stays this lab's own model and UNVERIFIED, and the encoder is still not a real embedding model.",
 };
 // One line per page above the content.
@@ -29,7 +29,7 @@ const PAGE_INTRO = {
   cache: (cast) => `An LLM key reuses an earlier answer for a similar prompt.${cast?.castBrand && cast?.castApp ? ` In this story the key serves ${cast.castApp} at ${cast.castBrand}.` : ""} Run a scenario or your own prompt: the verdict says HIT or MISS and why, then Usage, how close the score is to the strictness, and what the run left behind.`,
   diagram: "The flow from the app to the key's cache and the model, drawn from diagram-studio data. Drag the boxes, Simulate the arrows, Reset puts everything back.",
   stories: "Nine stories as data, told for an invented company. Each one opens the scenario it teaches. The talk track is the script behind them.",
-  limits: "Exactly what the release notes say, and what is this lab's own model. The cache scope is an open question.",
+  limits: "What the release notes say, the deck's scope limits (a Ping claim, not modelled), and what is this lab's own model. The cache scope is an open question.",
 };
 // Which talk-track items the presenter sees on each page (ids from the server's talkTrack). The Cache page shows the story of the scenario in view.
 const PRESENTER_TALK = { diagram: ["what-is-simulated-and-what-is-not"], limits: ["what-is-simulated-and-what-is-not"], stories: ["before-you-start"] };

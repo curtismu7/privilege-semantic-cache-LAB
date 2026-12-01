@@ -77,13 +77,13 @@ describe("shell: mode modal, mode toggle, presenter, talk track, reset", () => {
   it("presenter mode on the Cache page shows the talk-track section of the scenario that is on screen", async () => {
     const user = await h.mount();
     await user.click(await screen.findByTestId("presenter"));
-    expect(screen.getByTestId("presenter-say")).toHaveTextContent(/only claims taken from the 2026-11-21 release notes/);
+    expect(screen.getByTestId("presenter-say")).toHaveTextContent(/claims taken from the 2026-11-21 release notes/);
     await user.click(screen.getByTestId("presenter")); // leave presenter, run a scenario, come back
     await user.click(await screen.findByTestId("scenario-ttl-expiry-misses"));
     await screen.findByTestId("verdict");
     await user.click(screen.getByTestId("presenter"));
     expect(screen.getByTestId("presenter-say")).toHaveTextContent(/Run the fifth scenario/);
-    expect(screen.getByTestId("presenter-say")).not.toHaveTextContent(/only claims taken from/);
+    expect(screen.getByTestId("presenter-say")).not.toHaveTextContent(/claims taken from the 2026-11-21 release notes/);
   });
 
   it("names a server that is down instead of a blank page, and offers a retry", async () => {
@@ -96,7 +96,7 @@ describe("shell: mode modal, mode toggle, presenter, talk track, reset", () => {
   it("presenter mode shows the talk-track line for the page; P toggles and Escape leaves", async () => {
     const user = await h.mount();
     await user.click(screen.getByTestId("presenter"));
-    expect(screen.getByTestId("presenter-say")).toHaveTextContent(/only claims taken from the 2026-11-21 release notes/);
+    expect(screen.getByTestId("presenter-say")).toHaveTextContent(/claims taken from the 2026-11-21 release notes/);
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.getByTestId("presenter")).toHaveAttribute("aria-pressed", "false"));
     fireEvent.keyDown(window, { key: "p" });

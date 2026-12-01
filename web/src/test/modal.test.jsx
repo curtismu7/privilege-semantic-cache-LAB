@@ -49,6 +49,7 @@ describe("Real-or-mock modal", () => {
 
   it("both lines keep the honesty words: UNVERIFIED, the release-notes date and the encoder hedge", () => {
     for (const m of ["mock", "real"]) { expect(MODE_LINES[m]).toMatch(/UNVERIFIED/); expect(MODE_LINES[m]).toMatch(/2026-11-21/); }
+    expect(MODE_LINES.mock).toMatch(/2026-11-23 deck/); // the source line names both sources
     for (const m of ["mock", "real"]) expect(MODE_LINES[m]).toMatch(/not a real embedding model/i); // the encoder hedge the doctor and server tests also pin on the server banner
   });
 });

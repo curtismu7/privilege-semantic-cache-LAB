@@ -62,6 +62,15 @@
       ]
     },
     {
+      "id": "deck-scope-limits",
+      "term": "Scope limits (2026-11-23 deck)",
+      "definition": "The 2026-11-23 deck says the semantic cache serves answers for equivalent English text only, and excludes tool calls, media and flagged prompts. This is a Ping claim, UNVERIFIED on our tenant, and the lab does not model it: no language rule, no tool-call input, no media input; its only flagged-prompt path is its own guard box (scenario 8).",
+      "aliases": [
+        "English only",
+        "cache exclusions"
+      ]
+    },
+    {
       "id": "unverified-model",
       "term": "UNVERIFIED (lab model)",
       "definition": "Anything the release notes do not say is the lab's own model and is labelled UNVERIFIED: how Saved is computed, whether the cache is scoped by key only or also by user (an open question), whether the guard runs before or after the lookup, what the product does when the Redis is down.",
@@ -206,14 +215,15 @@
     {
       "id": "concept-limits",
       "label": "What is sourced and what is the lab's model",
-      "description": "The release-notes claims, the lab's own model, the list of what is UNVERIFIED and the open question on the cache scope.",
+      "description": "The release-notes claims, the 2026-11-23 deck's scope limits (a Ping claim, not modelled), the lab's own model, the list of what is UNVERIFIED and the open question on the cache scope.",
       "group": "concept",
       "action": {
         "type": "route",
         "href": "/#limits"
       },
       "terms": [
-        "unverified-model"
+        "unverified-model",
+        "deck-scope-limits"
       ]
     },
     {

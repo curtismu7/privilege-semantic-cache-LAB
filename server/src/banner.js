@@ -1,7 +1,8 @@
 // The simulation banner: what is simulated, and what is and is not sourced. Shown on every page later (rule 2) and returned by /api/info.
 export const BANNER = 'SIMULATED. Semantic caching runs in this app on a lab clock: no gateway, no embedding model, no Redis, no LLM provider and no network call. '
   + 'The encoder is a stand-in (hashed character n-grams): it is NOT a real embedding model and measures shared text, not meaning. '
-  + 'Only what the 2026-11-21 release notes say is sourced: each LLM key names its own embedding model and vector Redis, sets a match strictness and a TTL, and the Usage view shows Requests, From cache and Saved. '
+  + 'Two sources only. The 2026-11-21 release notes: each LLM key names its own embedding model and vector Redis, sets a match strictness and a TTL, and the Usage view shows Requests, From cache and Saved. '
+  + 'The 2026-11-23 deck (a Ping claim, UNVERIFIED on our tenant): the scope limits of the semantic cache, which this lab does not model. '
   + 'Everything else is UNVERIFIED: this lab\'s own model.';
 
 // Listed on purpose so nobody reads them as product behaviour.
@@ -10,6 +11,7 @@ export const UNVERIFIED = Object.freeze([
   'Cache scope: the lab scopes entries per key (and embedding model and store). Whether the product scopes by key only or also by user is not confirmed.',
   'Guard order: the lab runs the guard before the cache lookup. Whether the product runs it before or after is not confirmed.',
   'Redis outage behaviour: the lab shows a named error and makes no model call. Whether the product serves from the model or refuses is not confirmed; the lab claims neither.',
+  'Scope limits of the cache (language, tool calls, media, flagged prompts): from the 2026-11-23 deck, a Ping claim that is UNVERIFIED on our tenant. The lab models none of them as a rule (see the scope-limits card on the Limits page).',
   'The similarity scale, the strictness values, the TTL semantics (a hit does not extend a TTL in the lab) and the entry cap are the lab\'s own.',
 ]);
 
@@ -26,8 +28,18 @@ export const OPEN_QUESTIONS = Object.freeze([
 ]);
 
 export const RELEASE_NOTES_DATE = '2026-11-21';
+export const DECK_DATE = '2026-11-23';
 
-// The Limits page: exactly what the release notes say (the only sourced claims), and this lab's own model. The one place these are written.
+// The scope limits the 2026-11-23 deck gives for the semantic cache. A Ping claim, UNVERIFIED on our tenant, never measured here. The deck is not in
+// this repo and none of its text is copied: these lines are the lab's own paraphrase. Each says what the lab does about it (nothing is modelled as a rule).
+export const DECK_SCOPE = Object.freeze([
+  `Language: the ${DECK_DATE} deck says the cache serves answers for equivalent English text only. Not modelled: the lab applies no language rule, and its stand-in encoder (hashed character groups) has no notion of language.`,
+  `Tool calls: the ${DECK_DATE} deck says tool calls are excluded from the cache. Not modelled: the lab's prompt box takes plain text and has no tool-call input.`,
+  `Media: the ${DECK_DATE} deck says media is excluded from the cache. Not modelled: the lab has no image, audio or file input.`,
+  `Flagged prompts: the ${DECK_DATE} deck says flagged prompts are excluded from the cache. The lab's closest stand-in is its own "guard blocks this prompt" box (scenario 8); that is the lab's invention, not a model of how the product flags a prompt.`,
+]);
+
+// The Limits page: exactly what the release notes say (the sourced claims; the deck's scope limits are DECK_SCOPE), and this lab's own model. The one place these are written.
 export const SOURCED = Object.freeze([
   `Each LLM key can reuse earlier answers for semantically similar prompts (${RELEASE_NOTES_DATE} release notes).`,
   'Each key names its own embedding model and its own vector Redis.',
