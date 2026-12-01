@@ -35,7 +35,7 @@ describe("shell: mode modal, mode toggle, presenter, talk track, reset", () => {
     const info = await h.lab.json("/api/info");
     expect(real).toHaveAttribute("title", info.realReason);
     expect(text("real-reason")).toBe(info.realReason);
-    expect(info.realReason).toMatch(/not built yet/);
+    expect(info.realReason).toMatch(/needs PSC_LLM_GATEWAY_URL/);
   });
 
   it("the server's 409 for Real is shown as the server worded it (a stale page that still asks)", async () => {
@@ -44,7 +44,7 @@ describe("shell: mode modal, mode toggle, presenter, talk track, reset", () => {
     const real = screen.getByTestId("mode-real");
     expect(real).not.toBeDisabled();
     await user.click(real);
-    await waitFor(() => expect(screen.getByTestId("mode-error-banner")).toHaveTextContent(/not built yet/));
+    await waitFor(() => expect(screen.getByTestId("mode-error-banner")).toHaveTextContent(/needs PSC_LLM_GATEWAY_URL/));
     expect(text("mode")).toBe("Mock");
     const posts = h.lab.calls.filter((c) => c.path === "/api/mode" && c.method === "POST");
     expect(posts.map((c) => c.body)).toEqual([{ source: "real" }]);
@@ -216,10 +216,10 @@ describe("shell: mode modal, mode toggle, presenter, talk track, reset", () => {
       expect(text).not.toMatch(/Token Workbench/);
       expect(text).not.toMatch(/JWKS|introspection|FAPI/i);
     }
-    expect(about).toHaveTextContent(/Mock only/);
+    expect(about).toHaveTextContent(/Mock engine is simulated/);
     expect(about).toHaveTextContent(/not a real embedding model/);
     expect(about).toHaveTextContent(/UNVERIFIED/);
-    expect(about).toHaveTextContent(/Real mode is not built yet/);
+    expect(about).toHaveTextContent(/needs PSC_LLM_GATEWAY_URL/);
     const info = await h.lab.json("/api/info");
     for (const claim of info.sourced) expect(about).toHaveTextContent(claim);
     await user.click(screen.getByTestId("about-limits-link"));

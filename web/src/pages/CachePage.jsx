@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getKey, getScenarios, getUsage, postAdvance, putKey, putProvider, putStore } from "../api";
-import { Card, Loading } from "../components/Bits.jsx";
+import { Card, Chip, Loading } from "../components/Bits.jsx";
 import KeyForm from "./KeyForm.jsx";
 import Controls from "./Controls.jsx";
 import SimilarityView from "./SimilarityView.jsx";
 import OpenQuestions from "./OpenQuestions.jsx";
 import Result from "./Result.jsx";
+import RealPanel from "./RealPanel.jsx";
 import { visible } from "../safeText";
 
 const scenarioFromHash = () => { const parts = window.location.hash.replace("#", "").split("/"); return parts[0] === "cache" && parts[1] ? parts[1] : null; };
@@ -100,8 +101,16 @@ export default function CachePage({ lab }) {
   const promptTooLong = prompt.length > limits.maxPromptChars;
   const promptEmpty = !prompt.trim();
 
+  const real = lab.source === "real";
   return (
     <div className="stack">
+      {real && <RealPanel />}
+      {real && (
+        <Card tone="neutral" kicker="Mock engine" title="Everything below is the Mock engine: this lab's own model" testId="mock-engine-note">
+          <p><Chip state="warn" testId="mock-engine-chip">MOCK ENGINE</Chip> The scenarios, the key, the similarity view, the prompt box, the controls and Usage below run in this process on a stand-in encoder (not a real embedding model), a vector store stand-in, a mock model and a lab clock.
+            They stay simulated whatever the header says, their HIT and MISS and scores are this lab's own model (UNVERIFIED), and they never call the gateway. Only the panel above does.</p>
+        </Card>
+      )}
       <section className="card" data-testid="scenarios" aria-label="Scenarios">
         <p className="kicker">Scenarios</p>
         <h2 className="card__title">Nine scripted runs, each with a hand-written expected result</h2>
@@ -115,9 +124,9 @@ export default function CachePage({ lab }) {
       <div className="cols cols--result">
         <div className="stack">
           <KeyForm draft={draft} setDraft={setDraft} saved={view.config} bounds={limits} models={lab.info.encoder.embeddingModels} stores={lab.info.encoder.vectorStores}
-            onSave={save} saving={saving} saveError={saveError} dirty={dirty} />
+            onSave={save} saving={saving} saveError={saveError} dirty={dirty} mock={real} />
           <section className="card" data-testid="prompt-card">
-            <p className="kicker">Your run</p>
+            <p className="kicker">{real ? "Your run on the Mock engine" : "Your run"}</p>
             <h2 className="card__title">Prompt</h2>
             <label>Prompt (up to {limits.maxPromptChars} characters)
               <textarea rows={3} value={prompt} onChange={(e) => setPrompt(e.target.value)} data-testid="prompt" aria-invalid={promptTooLong || promptEmpty || undefined} />
@@ -126,14 +135,14 @@ export default function CachePage({ lab }) {
             {promptTooLong && <p className="field-error" role="alert" data-testid="prompt-error">The prompt is over {limits.maxPromptChars} characters; the server refuses it.</p>}
             <label className="check"><input type="checkbox" checked={guardBlocked} onChange={(e) => setGuardBlocked(e.target.checked)} data-testid="guard-blocked" /> The guard blocks this prompt (the lab runs the guard before the cache; the product's order is UNVERIFIED)</label>
             <div className="seg">
-              <button type="button" className="primary" onClick={run} disabled={lab.busy || promptEmpty} data-testid="run">Run on this key</button>
+              <button type="button" className="primary" onClick={run} disabled={lab.busy || promptEmpty} data-testid="run">{real ? "Run on the Mock engine" : "Run on this key"}</button>
               {dirty && <span className="muted" data-testid="run-hint">Unsaved settings: a run uses the saved key.</span>}
               {promptEmpty && <span className="muted">Type a prompt to run it.</span>}
             </div>
             {runError && <p className="field-error" role="alert" data-testid="run-error">{visible(runError.charAt(0).toUpperCase() + runError.slice(1))}</p>}
           </section>
-          <SimilarityView embeddingModel={draft.embeddingModel} strictness={draft.strictness} setStrictness={moveStrictness} limits={limits} />
-          <Controls view={view} bounds={limits} onAdvance={advance} onStore={setStore} onProvider={setProvider} busy={lab.busy} error={controlsError} />
+          <SimilarityView embeddingModel={draft.embeddingModel} strictness={draft.strictness} setStrictness={moveStrictness} limits={limits} mock={real} />
+          <Controls view={view} bounds={limits} onAdvance={advance} onStore={setStore} onProvider={setProvider} busy={lab.busy} error={controlsError} mock={real} />
         </div>
         <div className="stack">
           <Result last={lab.last} usage={usage} usageClock={view.clockMs} savedUnit={usage.savedUnit} scenarios={scenarios} obs={lab.obs} source={lab.source || "mock"} />

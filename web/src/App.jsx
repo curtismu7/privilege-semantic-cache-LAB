@@ -22,11 +22,11 @@ export const PAGES = [
 // The Real-or-mock modal's lines (it replaces the old simulation banner). The server still sends its own `banner` in /api/info (server tests and the doctor pin it); the page no longer reads it.
 export const MODE_LINES = {
   mock: "Everything here is simulated: a mock gateway, a stand-in encoder that is NOT a real embedding model, a vector store stand-in, a mock model and a lab clock, with no network call. Two sources only: the 2026-11-21 release notes (the key settings) and the 2026-11-23 deck (the scope limits of the cache, a Ping claim UNVERIFIED on our tenant, not modelled here). Everything else is this lab's own model and UNVERIFIED.",
-  real: "Real is one read-only look at a tenant running the 2026-11-21 release, owner-run, and it is not built yet. Everything else on this page stays this lab's own model and UNVERIFIED, and the encoder is still not a real embedding model.",
+  real: "Real sends your prompts through your Privilege LLM gateway, with the llm-scoped key from this lab's own .env, and shows only what it observed: the status, the time, the answer and a few headers. It never calls a call a hit or a miss unless a header in its response says so: beyond one sentence in the 2026-11-21 release notes, what this lab says about the cache is its own model (a Ping claim, UNVERIFIED on our tenant). The Mock engine on the same page stays simulated: its HIT and MISS, scores and Usage are this lab's own model, and its encoder is not a real embedding model.",
 };
 // One line per page above the content.
 const PAGE_INTRO = {
-  cache: (cast) => `An LLM key reuses an earlier answer for a similar prompt.${cast?.castBrand && cast?.castApp ? ` In this story the key serves ${cast.castApp} at ${cast.castBrand}.` : ""} Run a scenario or your own prompt: the verdict says HIT or MISS and why, then Usage, how close the score is to the strictness, and what the run left behind.`,
+  cache: (cast, source) => `${source === "real" ? "Real is on: the Ask panel sends two prompts through your gateway and shows what came back. Below it, the Mock engine is the lab's own model. " : ""}An LLM key reuses an earlier answer for a similar prompt.${cast?.castBrand && cast?.castApp ? ` In this story the key serves ${cast.castApp} at ${cast.castBrand}.` : ""} Run a scenario or your own prompt: the verdict says HIT or MISS and why, then Usage, how close the score is to the strictness, and what the run left behind.`,
   diagram: "The flow from the app to the key's cache and the model, drawn from diagram-studio data. Drag the boxes, Simulate the arrows, Reset puts everything back.",
   stories: "Nine stories as data, told for an invented company. Each one opens the scenario it teaches. The talk track is the script behind them.",
   limits: "What the release notes say, the deck's scope limits (a Ping claim, not modelled), and what is this lab's own model. The cache scope is an open question.",
@@ -98,7 +98,7 @@ export default function App() {
         <span className="shell-brand">
           <span className="shell-logo" aria-hidden="true">PSC</span>
           <h1>{visible(story?.name || "Privilege Semantic Cache LAB")}</h1>
-          {source && <span className="shell-badge" data-testid="mode" title="Mock: nothing leaves this machine">{source === "real" ? "Real" : "Mock"}</span>}
+          {source && <span className="shell-badge" data-testid="mode" title={source === "real" ? "Real: the Ask panel sends prompts to the Privilege LLM gateway you configured. The Mock engine stays simulated." : "Mock: nothing leaves this machine"}>{source === "real" ? "Real" : "Mock"}</span>}
         </span>
         <nav className="shell-nav" aria-label="Lab sections">
           {PAGES.map((p) => <a key={p.id} href={`#${p.id}`} aria-current={page === p.id ? "page" : undefined} onClick={(e) => { e.preventDefault(); select(p.id); }}>{p.label}</a>)}
@@ -130,7 +130,7 @@ export default function App() {
           </p>
         )}
         <p className={resetMsg ? "reset-note" : "sr-only"} role="status" aria-live="polite" data-testid="reset-note">{resetMsg}</p>
-        {!presenter && <div className="page-head"><p className="head__intro" data-testid="head-intro">{typeof PAGE_INTRO[page] === "function" ? PAGE_INTRO[page](story?.cast) : PAGE_INTRO[page]}</p></div>}
+        {!presenter && <div className="page-head"><p className="head__intro" data-testid="head-intro">{typeof PAGE_INTRO[page] === "function" ? PAGE_INTRO[page](story?.cast, source) : PAGE_INTRO[page]}</p></div>}
         {presenter && <PresenterSay say={say} heading={null} />}
         <div id={`panel-${page}`}>
           {lab.error && !story ? null : !story || !info ? <p className="muted" role="status">Loading...</p> : <View key={`${page}-${lab.epoch}`} lab={lab} />}

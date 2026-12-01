@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Privilege Semantic Cache LAB: per-key semantic caching with a deterministic stand-in encoder (not a real embedding model), a Redis stand-in, a lab clock and a Usage view (Requests, From cache, Saved). Engine, server API and web UI (Mock only); everything beyond the 2026-11-21 release notes is UNVERIFIED (the lab's own model).",
+  "description": "Privilege Semantic Cache LAB: per-key semantic caching with a deterministic stand-in encoder (not a real embedding model), a Redis stand-in, a lab clock and a Usage view (Requests, From cache, Saved). Engine, server API and web UI (Mock engine, plus Real mode through the Privilege LLM gateway); everything beyond the 2026-11-21 release notes is UNVERIFIED (the lab's own model).",
   "license": "MIT",
   "workspaces": [
     "server",

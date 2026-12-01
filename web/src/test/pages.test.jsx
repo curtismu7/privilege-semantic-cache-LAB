@@ -51,7 +51,7 @@ describe("Limits page: what the release notes say versus the lab's model", () =>
     expect(screen.getByTestId("limits-encoder-label")).toHaveTextContent(/not a real embedding model/);
     expect(screen.getByTestId("open-question-cache-scope-per-user")).toBeInTheDocument();
     expect(OPEN_QUESTIONS).toHaveLength(1);
-    expect(text("limits-real-reason")).toMatch(/not built yet/);
+    expect(text("limits-real-reason")).toMatch(/needs PSC_LLM_GATEWAY_URL/);
     expect(SOURCED).toHaveLength(4);
   });
 

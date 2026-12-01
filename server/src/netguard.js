@@ -9,12 +9,19 @@ let active = null;
 
 export function installNetguard(allow = []) {
   if (active) return active;
-  // The allowlist is empty: this lab has no Real mode yet, so it makes zero real outbound calls. Only loopback may be reached.
+  // The static allowlist is empty: Mock makes zero real outbound calls and only loopback may be reached. Real adds exactly one more, and only
+  // while it is on: allowWhile() takes a function that returns the one configured gateway host name (lower case) or null (Mock, not configured).
+  let dynamicHost = () => null;
   const allowed = new Set(allow.map((h) => String(h).toLowerCase()).filter(Boolean));
   // A literal IP address needs no name lookup: listen() on an opted-in bind address (PSC_BIND=192.0.2.7) still goes through dns.lookup, which returns the
   // literal untouched and sends nothing. Connecting to that address is still refused by the socket guard.
   const literalIp = (h) => net.isIP(String(h)) !== 0;
-  const mayLeave = (h) => isLoopbackHost(h) || allowed.has(String(h).toLowerCase());
+  const mayLeave = (h) => {
+    const name = String(h).toLowerCase();
+    if (isLoopbackHost(name) || allowed.has(name)) return true;
+    const gw = dynamicHost();
+    return typeof gw === 'string' && gw !== '' && name === gw;
+  };
   const attempts = [];
   const real = {
     connect: net.Socket.prototype.connect, lookup: dns.lookup, fetch: globalThis.fetch, send: dgram.Socket.prototype.send,
@@ -83,6 +90,9 @@ export function installNetguard(allow = []) {
   };
   active = {
     attempts,
+    // The one Real exception: a function that names the single gateway host while Real is on and configured, else null. A second call replaces the first.
+    allowWhile(fn) { dynamicHost = typeof fn === 'function' ? fn : () => null; },
+    wouldAllow: (host) => mayLeave(host),
     allow(host) { const h = String(host || '').toLowerCase(); if (h) allowed.add(h); },
     restore() {
       for (const [holder, name, orig] of savedResolvers) holder[name] = orig;

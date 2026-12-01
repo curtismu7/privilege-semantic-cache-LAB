@@ -16,13 +16,13 @@ export function configProblems(draft, bounds) {
 }
 const blank = (draft) => Object.values(draft).some((v) => typeof v === "number" && Number.isNaN(v));
 
-export default function KeyForm({ draft, setDraft, saved, bounds, models, stores, onSave, saving, saveError, dirty }) {
+export default function KeyForm({ draft, setDraft, saved, bounds, models, stores, onSave, saving, saveError, dirty, mock = false }) {
   const problems = configProblems(draft, bounds);
   const set = (patch) => setDraft({ ...draft, ...patch });
   const num = (v) => (v === "" ? NaN : Number(v));
   return (
     <section className="card" data-testid="key-form" aria-label="The key's cache settings">
-      <p className="kicker">The key</p>
+      <p className="kicker">{mock ? "Mock engine: the key" : "The key"}</p>
       <h2 className="card__title">Cache settings</h2>
       <p className="muted">Each key names its own embedding model and vector store, a match strictness and a TTL (release notes). The key holds no credential in this lab. The encoder is a stand-in, not a real embedding model.</p>
       <div className="keyform">

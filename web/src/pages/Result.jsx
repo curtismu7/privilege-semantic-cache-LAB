@@ -15,10 +15,10 @@ const OBS_NOTE = "In this lab: Agent is the calling app, Privilege is the lab's 
 export const OutcomeChip = ({ outcome, testId }) => { const [state, word] = OUTCOME[outcome] || ["none", String(outcome).toUpperCase()]; return <Chip state={state} testId={testId}>{word}</Chip>; };
 
 // Requests, From cache and Saved: the Usage view (release notes). The unit of Saved is the lab's own and says so.
-export function Usage({ usage, clockMs, scope, savedUnit, idPrefix = "usage" }) {
+export function Usage({ usage, clockMs, scope, savedUnit, idPrefix = "usage", mock = false }) {
   return (
     <section className="card" data-testid={idPrefix} aria-label={scope || "Usage"}>
-      <p className="kicker">{scope || "Usage of the live key"}</p>
+      <p className="kicker">{mock ? "Mock engine: " : ""}{scope || "Usage of the live key"}</p>
       <h2 className="card__title">Usage</h2>
       <div className="card-grid card-grid--stats">
         <div className="stat"><span className="muted">Requests</span><span className="stat__n" data-testid={`${idPrefix}-requests`}>{usage.requests}</span></div>
@@ -31,12 +31,12 @@ export function Usage({ usage, clockMs, scope, savedUnit, idPrefix = "usage" }) 
 }
 
 // The Usage a played scenario ended with: its own fresh keys, not the live key. One key shows the same three numbers; several keys show one row each.
-export function ScenarioUsage({ usage, savedUnit }) {
+export function ScenarioUsage({ usage, savedUnit, mock = false }) {
   const keys = Object.entries(usage);
-  if (keys.length === 1) return <Usage usage={keys[0][1]} scope={`Usage in this scenario (its own fresh key ${keys[0][0]})`} savedUnit={savedUnit} idPrefix="scenario-usage" />;
+  if (keys.length === 1) return <Usage usage={keys[0][1]} scope={`Usage in this scenario (its own fresh key ${keys[0][0]})`} savedUnit={savedUnit} idPrefix="scenario-usage" mock={mock} />;
   return (
     <section className="card" data-testid="scenario-usage" aria-label="Usage in this scenario">
-      <p className="kicker">Usage in this scenario (its own fresh keys)</p>
+      <p className="kicker">{mock ? "Mock engine: u" : "U"}sage in this scenario (its own fresh keys)</p>
       <h2 className="card__title">Usage</h2>
       <div className="scroll">
         <table className="tbl">
@@ -51,10 +51,10 @@ export function ScenarioUsage({ usage, savedUnit }) {
 }
 
 // The verdict first: HIT with its score and the entry it matched, or MISS, or the guard's stop, or the named error.
-export function Verdict({ out, prompt }) {
+export function Verdict({ out, prompt, mock = false }) {
   const strictness = out.config.strictness;
   return (
-    <Card tone={out.outcome === "hit" ? "ok" : out.outcome === "error" ? "danger" : out.outcome === "blocked" ? "warn" : undefined} kicker="Your run on the live key" testId="verdict">
+    <Card tone={out.outcome === "hit" ? "ok" : out.outcome === "error" ? "danger" : out.outcome === "blocked" ? "warn" : undefined} kicker={`${mock ? "Mock engine: your" : "Your"} run on the live key`} testId="verdict">
       <h2 className="card__title" data-testid="verdict-title">
         <OutcomeChip outcome={out.outcome} testId="verdict-chip" />{" "}
         {out.outcome === "hit" && <>score <span data-testid="verdict-score">{fmtScore(out.similarity)}</span> at strictness {strictness}</>}
@@ -105,12 +105,12 @@ const STEP_LABEL = (st) => {
 };
 
 // A played scenario: whether every hand-written expected result holds first, then each step, then the expected results themselves.
-export function ScenarioResult({ played, def }) {
+export function ScenarioResult({ played, def, mock = false }) {
   const steps = played.result.steps;
   const failed = played.checks.filter((c) => !c.pass);
   return (
     <div className="stack" data-testid="scenario-result">
-      <Card tone={played.ok ? "ok" : "danger"} kicker={`Scenario: ${played.title}`} testId="verdict">
+      <Card tone={played.ok ? "ok" : "danger"} kicker={`${mock ? "Mock engine, scenario" : "Scenario"}: ${played.title}`} testId="verdict">
         <h2 className="card__title" data-testid="verdict-title"><Chip state={played.ok ? "ok" : "bad"} testId="verdict-chip">{played.ok ? "EXPECTED" : "DIFFERS"}</Chip> {played.ok ? `all ${played.checks.length} expected results hold` : `${failed.length} of ${played.checks.length} expected results differ`}</h2>
         <p data-testid="verdict-line">{visible(played.story)}</p>
         <p data-testid="verdict-outcomes">Outcomes in order: {steps.filter((s) => s.outcome).map((s, i) => <span key={i} className="nomr">{i > 0 ? ", " : ""}<OutcomeChip outcome={s.outcome} /></span>)}.</p>
@@ -171,14 +171,15 @@ export default function Result({ last, usage, usageClock, savedUnit, scenarios, 
   const runId = last?.runId;
   // On a narrow screen the result sits below the form: bring the verdict into view when a run finishes.
   useEffect(() => { if (runId && top.current && window.matchMedia?.("(max-width: 900px)").matches) top.current.scrollIntoView({ block: "start" }); }, [runId]);
-  const usageCard = usage ? <Usage usage={usage} clockMs={usageClock} savedUnit={savedUnit} /> : null;
+  const mock = source === "real"; // in Real the Mock engine's results say so beside each card
+  const usageCard = usage ? <Usage usage={usage} clockMs={usageClock} savedUnit={savedUnit} mock={mock} /> : null;
   if (!last) {
     return (
       <div className="stack">
         <Card tone="neutral" kicker="Result" title="No run yet" testId="result-empty">
           <p>Pick a scenario above or press Run on your own key. The verdict (HIT with its score and the entry it matched, or MISS) appears here first, then Usage, the score against the strictness, the gateway trace and what the run left behind.</p>
           <GatewayTrace exchanges={[]} source="mock" title="What the gateway did (simulated)" basisNote={BASIS} />
-          <RunObservability record={null} source={source} streams={obs?.streams || []} />
+          <RunObservability record={null} source="mock" streams={obs?.streams || []} />
         </Card>
         {usageCard}
       </div>
@@ -188,12 +189,12 @@ export default function Result({ last, usage, usageClock, savedUnit, scenarios, 
   const def = last.kind === "scenario" ? scenarios.find((s) => s.id === last.id) : null;
   return (
     <div className="stack" data-testid="result" data-run={runId} ref={top}>
-      {last.kind === "scenario" ? <ScenarioResult played={last.played} def={def} /> : <Verdict out={last.out} prompt={last.prompt} />}
-      {last.kind === "scenario" && <ScenarioUsage usage={last.played.result.usage} savedUnit={savedUnit} />}
+      {last.kind === "scenario" ? <ScenarioResult played={last.played} def={def} mock={mock} /> : <Verdict out={last.out} prompt={last.prompt} mock={mock} />}
+      {last.kind === "scenario" && <ScenarioUsage usage={last.played.result.usage} savedUnit={savedUnit} mock={mock} />}
       {usageCard}
       {last.kind === "scenario" && <p className="muted" data-testid="usage-note">The scenario counted its own calls in the first Usage card; this one is the live key's and the scenario did not touch it.</p>}
       <GatewayTrace exchanges={trace?.exchanges || []} source="mock" title="What the gateway did (simulated)" basisNote={BASIS} hot={["error", "ok", "outcome", "servedBy", "similarity"]} />
-      <RunObservability record={obs?.record ?? null} source={source} streams={obs?.streams || []} title="What this run left behind" />
+      <RunObservability record={obs?.record ?? null} source="mock" streams={obs?.streams || []} title="What this run left behind" />
       <p className="muted" data-testid="obs-note">{OBS_NOTE}</p>
       <details className="card card--neutral" data-testid="raw-result">
         <summary>The raw result</summary>

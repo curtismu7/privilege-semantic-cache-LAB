@@ -6,12 +6,12 @@ const ADVANCES = [["+1 s", 1000], ["+10 s", 10_000], ["+1 min", 60_000], ["+1 h"
 const clock = (ms) => `${Number(ms).toLocaleString("en-US")} ms`;
 
 // The lab's three controls besides the key: the lab clock (to show a TTL passing), a vector store outage and the mock model's state (what the next miss meets).
-export default function Controls({ view, bounds, onAdvance, onStore, onProvider, busy, error }) {
+export default function Controls({ view, bounds, onAdvance, onStore, onProvider, busy, error, mock = false }) {
   const [custom, setCustom] = useState(60_000);
   const bad = !Number.isFinite(custom) || custom < 0 || custom > bounds.maxAdvanceMs;
   return (
     <section className="card" data-testid="controls" aria-label="Lab controls">
-      <p className="kicker">Lab controls</p>
+      <p className="kicker">{mock ? "Mock engine: lab controls" : "Lab controls"}</p>
       <h2 className="card__title">Clock, store outage and model state</h2>
       <p>Lab clock: <strong data-testid="clock">{clock(view.clockMs)}</strong> <span className="muted">(nothing waits; only this control moves it)</span></p>
       <div className="seg" role="group" aria-label="Advance the lab clock">

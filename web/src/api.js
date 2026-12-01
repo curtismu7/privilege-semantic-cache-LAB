@@ -28,3 +28,6 @@ export const getObservability = () => call("GET", "/api/run-observability");
 export const postReset = async () => { const r = await call("POST", "/api/reset", {}); if (r.ok) expectFreshWorkspace(); return r; }; // the next call rebuilds this tab's workspace on purpose
 // Rule 19: the server-side Mock/Real toggle: exactly { source }. A 409 (Real not available) comes back as data with the reason.
 export const setMode = (source) => call("POST", "/api/mode", { source });
+// Real mode (spec 2026-12-01): the panel's state (settings, caps, counters, the scripted pairs) and one ask: two prompts through the gateway. Never carries the key.
+export const getReal = () => call("GET", "/api/real");
+export const postRealAsk = (first, second) => call("POST", "/api/real/ask", { first, second });

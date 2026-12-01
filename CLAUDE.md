@@ -12,10 +12,14 @@ Demo-tier standalone lab, step 2 (engine, API and web UI). The repo exists (`cur
 - Rule 27: `runObs.js` builds the run's events, one stdout line per decision and the record for the shared panel (all `simulated`); the lab reads no logs. Trace: `runTrace.js`.
 - Docker: `docker-compose.yml` publishes `127.0.0.1:7847` only, non-root, read-only, `restart: unless-stopped`; pinned by `scripts/compose.test.mjs`. `customer.config.json` needs the optional bind mount in the compose file.
 - Hostile input is bounded in `bounds.js`. Loopback bind, Host check 421, same-origin JSON writes, netguard with a self-test. Only `.example` and `.invalid` hosts in shipped text.
-- Not built yet: Real mode, the shelf registry entry, proxy route, submodule pin and release (step 3, owner-gated), Story mode.
+- **Real mode (2026-12-01, spec `docs/specs/2026-12-01-real-gateway.md`):** through the owner's Privilege LLM gateway (`PSC_LLM_GATEWAY_URL`, write-only `PSC_LLM_VIRTUAL_KEY`, optional `PSC_LLM_MODEL`, from the lab's own `.env` via compose). `server/src/realGateway.js` is the one outbound path (URL policy, one origin, resolved-address check, no redirect, size and time caps, 10/min and 100/day, key scrubbed); the netguard allows that one host only while Real is on (`allowWhile`). The test seam is the `gatewayTestOverride` ARGUMENT of `createApp`, never a setting. Real shows only what it observed and never labels a call hit or miss unless a gateway header says so (how the gateway reports a hit is UNVERIFIED); the Mock engine stays labelled MOCK ENGINE beside it. Agents never hold the key or call the live gateway.
+- Not built yet: the shelf registry entry, proxy route, submodule pin and release (step 3, owner-gated), Story mode.
 - No AI attribution in commits or files. The GitHub account is `curtismu7`.
 
 ## Never-repeat lessons
+- A Real-mode page must never pass the Mock engine's runs to a shared panel as `source="real"`: the panels get `source="mock"` whatever the header says (UI standard 15 and 17).
+- A Real test that sends caps-counted calls needs a fresh app per scenario: the 10-per-minute and 100-per-day counters are per process and Reset does not clear them.
+- Host-scan tests read every `https://` literal: build private-address URLs in tests from parts (`S('10.0.0.5')`).
 - A worktree basename must be unique (air-test names its remote folder after it).
 - `new URL('./x', import.meta.url)` in a server file the web tests import must go through a variable (Vite rewrites the literal); a missing `/assets` file is a 404, never `index.html`.
 - Dockerfile `COPY` sources must not be excluded by `.dockerignore` (a compose test checks it; only a real OrbStack build proves it).

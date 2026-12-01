@@ -13,7 +13,7 @@ const PAIRS = [
 
 // The same pair against a strictness line you can move: the score never changes, only the line does, and the verdict flips where they cross.
 // Read only: it asks POST /api/similarity, which touches no cache, no Usage and no clock.
-export default function SimilarityView({ embeddingModel, strictness, setStrictness, limits }) {
+export default function SimilarityView({ embeddingModel, strictness, setStrictness, limits, mock = false }) {
   const [a, setA] = useState(PAIRS[0].a);
   const [b, setB] = useState(PAIRS[0].b);
   const [score, setScore] = useState(undefined); // undefined = not scored yet
@@ -33,7 +33,7 @@ export default function SimilarityView({ embeddingModel, strictness, setStrictne
   const pick = (p) => { setA(p.a); setB(p.b); ask(p.a, p.b); };
   const s = Number.isNaN(strictness) ? 0 : Math.min(1, Math.max(0, strictness));
   return (
-    <Card kicker="Similarity" title="One pair against the strictness line" testId="similarity-view">
+    <Card kicker={`${mock ? "Mock engine: s" : "S"}imilarity`} title="One pair against the strictness line" testId="similarity-view">
       <p className="muted">The score is the stand-in encoder's (hashed character n-grams, not a real embedding model): it measures shared words, not meaning. Move the strictness and the same pair flips between HIT and MISS. Nothing is stored or counted here.</p>
       <div className="seg" role="group" aria-label="Sample pairs">
         {PAIRS.map((p) => <button key={p.id} type="button" onClick={() => pick(p)} data-testid={`pair-${p.id}`}>{p.label}</button>)}

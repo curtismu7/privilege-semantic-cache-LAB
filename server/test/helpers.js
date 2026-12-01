@@ -8,9 +8,9 @@ export const code = (fn) => { try { fn(); } catch (e) { return e.code ?? e.name;
 
 // A running app (the default customer config, never the author's own file) on an ephemeral loopback port with a quiet health timer and no stdout
 // lines (pass `log` to capture them). Returns { base, get, send, close }.
-export async function startLab({ log = () => {}, now, distDir, customer, env } = {}) {
+export async function startLab({ log = () => {}, now, distDir, customer, env = {}, gatewayTestOverride, netguard } = {}) {
   const health = createHealth({ demoId: 'test', demoName: 'test', runChecks: () => [], allPassed: () => true, intervalMs: 3_600_000 });
-  const app = createApp({ health, log, ...(env ? { env } : {}), ...(now ? { now } : {}), ...(distDir ? { distDir } : {}), customer: customer ?? validateConfig({}) });
+  const app = createApp({ health, log, env, ...(gatewayTestOverride ? { gatewayTestOverride } : {}), ...(netguard ? { netguard } : {}), ...(now ? { now } : {}), ...(distDir ? { distDir } : {}), customer: customer ?? validateConfig({}) });
   const { server, url } = await startHttpServer({ port: 0, host: '127.0.0.1', app });
   const base = url.replace(/\/$/, '');
   const call = async (method, path, body, headers = {}) => {

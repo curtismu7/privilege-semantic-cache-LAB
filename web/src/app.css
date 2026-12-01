@@ -40,7 +40,7 @@ input:not([type]), input[type="text"], input[type="number"], select { max-width:
 .card--danger { border-top-color: var(--danger-text); }
 .card--neutral { border-top-color: var(--border); }
 .card__title { margin: 2px 0 8px; font-size: 1rem; }
-.kicker { display: block; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.kicker { display: block; margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .card-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .card-grid > * { min-width: 0; }
 .card--pick { cursor: pointer; display: grid; gap: 4px; font: inherit; }
@@ -65,7 +65,7 @@ input:not([type]), input[type="text"], input[type="number"], select { max-width:
 .form { display: grid; gap: 2px; }
 .fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; padding: 6px 10px; min-width: 0; }
 .fieldset legend { font-weight: 700; padding: 0 6px; }
-.tag { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 600; margin: 2px 4px 2px 0; overflow-wrap: anywhere; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 600; margin: 2px 4px 2px 0; overflow-wrap: anywhere; }
 .tag::before { content: ""; display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%; background: currentcolor; margin-right: 0.4em; vertical-align: 0.05em; }
 .tag[data-state="ok"] { border-color: var(--status-ok); color: var(--status-ok); }
 .tag[data-state="warn"] { border-color: var(--status-warn); color: var(--status-warn); }
@@ -207,3 +207,10 @@ a.button:hover { border-color: var(--accent); }
 .about h2 { font-size: 17px; margin: 4px 0 8px; overflow-wrap: anywhere; }
 .about p, .about ul { margin: 8px 0; line-height: 1.5; font-size: 14px; }
 .about ul { padding-left: 20px; }
+
+/* Real mode: the Ask-through-the-gateway panel. Tokens only; 13px floor. */
+.real-prompt, .real-text { margin: 4px 0 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.real-headers { margin: 0; }
+.real-said { border: 1px solid var(--status-info); border-radius: 8px; padding: 6px 12px; background: var(--surface-2); }
+.real-said p { overflow-wrap: anywhere; }
+.real-prompts textarea { width: 100%; box-sizing: border-box; }
