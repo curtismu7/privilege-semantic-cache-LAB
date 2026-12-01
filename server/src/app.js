@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { BANNER, LAB_MODEL, OPEN_QUESTIONS, SOURCED, UNVERIFIED } from './banner.js';
+import { BANNER, DECK_SCOPE, LAB_MODEL, OPEN_QUESTIONS, SOURCED, UNVERIFIED } from './banner.js';
 import { BOUNDS } from './bounds.js';
 import { DEFAULT_CONFIG, SAVED_UNIT, STORE_IDS, validateConfig, validatePrompt } from './cache.js';
 import { runChecks as defaultChecks } from './checks.js';
@@ -93,7 +93,7 @@ export function createApp({
     res.json({
       app: 'privilege-semantic-cache-lab', version, tier: 'Demo',
       source: 'mock', mode: 'mock', realAvailable: false, realReason: NOT_REAL,
-      banner: BANNER, unverified: UNVERIFIED, sourced: SOURCED, labModel: LAB_MODEL, openQuestions: OPEN_QUESTIONS,
+      banner: BANNER, unverified: UNVERIFIED, sourced: SOURCED, deckScope: DECK_SCOPE, labModel: LAB_MODEL, openQuestions: OPEN_QUESTIONS,
       encoder: { label: ENCODER_LABEL, embeddingModels: EMBEDDING_MODEL_IDS, vectorStores: STORE_IDS },
       savedUnit: SAVED_UNIT, bounds: BOUNDS, scenarios: SCENARIOS.map((s) => s.id), runsSinceReset: ws.runLog.count(),
       workspace: workspaceFrom(req), name: customer.config.name,

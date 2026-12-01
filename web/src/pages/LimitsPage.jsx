@@ -2,7 +2,7 @@ import { Card } from "../components/Bits.jsx";
 import OpenQuestions from "./OpenQuestions.jsx";
 import { visible } from "../safeText";
 
-// What the release notes say versus what is this lab's model. The lists come from the server (banner.js, the same text the banner draws on); nothing is written here.
+// What the release notes say, the deck's scope limits (a second, unverified source) and what is this lab's model. The lists come from the server (banner.js, the same text the banner draws on); nothing is written here.
 export default function LimitsPage({ lab }) {
   const { info } = lab;
   const List = ({ items, testId }) => <ul className="plain" data-testid={testId}>{items.map((t) => <li key={t}>{visible(t)}</li>)}</ul>;
@@ -11,9 +11,13 @@ export default function LimitsPage({ lab }) {
       <div className="cols">
         <Card tone="ok" kicker="Sourced" title="What the 2026-11-21 release notes say" testId="limits-sourced">
           <List items={info.sourced} testId="limits-sourced-list" />
-          <p className="muted">These are the only sourced claims in the lab. Nothing else on any page is a Ping statement.</p>
+          <p className="muted">These are the release-notes claims. The deck's scope limits card is the only other Ping claim, and nothing here has checked them. Nothing else on any page is a Ping statement.</p>
         </Card>
-        <Card tone="warn" kicker="UNVERIFIED" title="Not in the release notes: this lab's own model" testId="limits-model">
+        <Card tone="warn" kicker="Ping claim, UNVERIFIED on our tenant" title="Scope limits from the 2026-11-23 deck: not modelled" testId="limits-deck-scope">
+        <List items={info.deckScope || []} testId="limits-deck-scope-list" />
+        <p className="muted">A second source, separate from the release notes: the deck is a Ping claim that nothing here has checked on a tenant. The lab models none of these as a rule and measured none of them.</p>
+      </Card>
+      <Card tone="warn" kicker="UNVERIFIED" title="Not in the release notes: this lab's own model" testId="limits-model">
           <List items={info.labModel} testId="limits-model-list" />
         </Card>
       </div>

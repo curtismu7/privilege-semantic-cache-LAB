@@ -14,6 +14,7 @@ export default function AboutDialog({ isOpen, onClose, info, version }) {
           <p>The encoder is a stand-in (hashed character n-grams): it is <strong>not a real embedding model</strong> and measures shared words, not meaning.</p>
           <p><strong>From the 2026-11-21 release notes:</strong></p>
           <ul>{(info.sourced || []).map((t) => <li key={t}>{visible(t)}</li>)}</ul>
+          <p><strong>From the 2026-11-23 deck (a Ping claim, UNVERIFIED on our tenant):</strong> the scope limits of the cache (English text only; no tool calls, media or flagged prompts). None is modelled here.</p>
           <p>Everything else is this lab's own model and UNVERIFIED. <a href="#limits" onClick={onClose} data-testid="about-limits-link">See the Limits page</a>.</p>
           <p className="muted">{visible(info.realReason)}</p>
         </div>

@@ -1,7 +1,7 @@
 // The lab's doctor checks: synchronous, no network, no secret. Used by `npm run doctor` and (refreshed in the background) GET /api/health.
 // Every scenario is one check: the same run the tests make, with its expected result.
 import fs from 'node:fs';
-import { BANNER, OPEN_QUESTIONS } from './banner.js';
+import { BANNER, DECK_SCOPE, OPEN_QUESTIONS } from './banner.js';
 import { validateConfig } from './cache.js';
 import { nodeCheck } from './doctor.js';
 import { checkPin, PIN_FILE } from './pin.js';
@@ -18,7 +18,7 @@ const refused = (fn) => { try { fn(); return false; } catch (e) { return e?.code
 
 export function runChecks(env = process.env) {
   const checks = [nodeCheck(26)];
-  checks.push(attempt('banner', () => ({ ok: /UNVERIFIED/.test(BANNER) && /2026-11-21/.test(BANNER) && /SIMULATED/.test(BANNER) && /NOT a real embedding model/.test(BANNER), detail: 'the banner says what is simulated, that the encoder is not a real embedding model, and that the rest is UNVERIFIED' })));
+  checks.push(attempt('banner', () => ({ ok: /UNVERIFIED/.test(BANNER) && /2026-11-21/.test(BANNER) && /2026-11-23/.test(BANNER) && DECK_SCOPE.length === 4 && /SIMULATED/.test(BANNER) && /NOT a real embedding model/.test(BANNER), detail: 'the banner names both sources, says what is simulated, that the encoder is not a real embedding model, and that the rest is UNVERIFIED' })));
   checks.push(attempt('bind', () => { const h = assertBindAllowed(bindHost(env), env); resolvePort(env); return { ok: true, detail: `binds ${h} (loopback unless PSC_BIND is set on purpose)` }; }));
   checks.push(fs.existsSync(PIN_FILE)
     ? attempt('kit-pin', () => { const p = checkPin(); return { ok: p.length === 0, detail: p.length ? p.join('; ') : 'the vendored model-gateway-sim files match the pin' }; })

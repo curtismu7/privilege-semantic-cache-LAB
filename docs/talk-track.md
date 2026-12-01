@@ -6,7 +6,7 @@
 
 ## Before you start
 
-You are about to show per-key semantic caching: a similar prompt is answered from the key's cache, and the Usage view shows Requests, From cache and Saved. Say first what is sourced and what is not. The only claims taken from the 2026-11-21 release notes are these: each LLM key can name its own embedding model and its own vector Redis, sets a match strictness and a TTL, and the Usage view shows Requests, From cache and Saved. Everything else on the screen is this lab's own model and is labelled UNVERIFIED. The Mock or Real modal opens first and says the same; close it with Got it.
+You are about to show per-key semantic caching: a similar prompt is answered from the key's cache, and the Usage view shows Requests, From cache and Saved. Say first what is sourced and what is not. The claims taken from the 2026-11-21 release notes are these: each LLM key can name its own embedding model and its own vector Redis, sets a match strictness and a TTL, and the Usage view shows Requests, From cache and Saved. The one other source is the 2026-11-23 deck, for the scope limits (the "Scope limits" section below). Everything else on the screen is this lab's own model and is labelled UNVERIFIED. The Mock or Real modal opens first and says the same; close it with Got it.
 
 The story is told for {{castBrand}}, an invented example. The verticals change the words, not the engine and not the numbers.
 
@@ -19,6 +19,10 @@ Say plainly that the encoder is a stand-in. It hashes character groups into numb
 Say also what the lab does not know: how the product computes Saved, whether it runs the guard before or after the lookup, and what it does when the Redis is down. The Limits page lists each of these.
 
 The cache scope is an open question, not an answer: whether the cache is per key only or also per user is not confirmed, so the lab shows a question card and no result. Do not build a story around it.
+
+## Scope limits from the 2026-11-23 deck: not modelled
+
+Say that this is a Ping claim, UNVERIFIED on our tenant, and that the lab does not model it. The deck says the semantic cache serves answers for equivalent English text only, and excludes tool calls, media and flagged prompts. The lab has no language rule, no tool-call input and no media input, and nothing here was measured. The only flagged-prompt path is the "guard blocks this prompt" box in scenario 8: that is the lab's own invention, not how the product flags a prompt. The Limits page has the same four lines. Do not demonstrate any of them as product behaviour.
 
 ## S01: An exact repeat is answered from the cache
 
