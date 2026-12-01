@@ -4,7 +4,7 @@
       "id": "privilege-semantic-cache-lab",
       "name": "Privilege Semantic Cache LAB",
       "kind": "Demo",
-      "description": "Per-key semantic caching: a similar prompt is answered from the key's cache (HIT with its score against the strictness, TTL on a lab clock, Usage: Requests, From cache, Saved). Nine scenarios (Mock engine; encoder is a stand-in) plus an owner-run Real mode through your Privilege LLM gateway; the rest is UNVERIFIED.",
+      "description": "Per-key semantic caching: a similar prompt is answered from the key's cache (HIT with its score against the strictness, TTL on a lab clock, Usage). Nine scenarios (Mock engine; encoder is a stand-in) plus a Real mode through your Privilege LLM gateway; the rest is UNVERIFIED.",
       "url": "http://localhost:7847",
       "healthPath": "/api/health",
       "composeFile": "privilege-semantic-cache-LAB/docker-compose.yml",
