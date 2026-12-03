@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { installNetguard } from '../src/netguard.js';
 import { createRealGateway, gatewaySelfTest, headerAllowed, isPrivateAddress, makeLookup, parseGatewayUrl, readRealSettings, NO_STATEMENT, REAL_LIMITS, REAL_PAIRS, LANE_PATH } from '../src/realGateway.js';
 import { startLab } from './helpers.js';
+import { REAL_MODE, UNVERIFIED } from '../src/banner.js';
 
 const SENTINEL = 'psc-test-sentinel-9f3a1c77d2e84b5aa0c6';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -478,4 +479,11 @@ test('compose passes the two Real settings (empty by default) and keeps the loop
   const example = fs.readFileSync(path.join(ROOT, '.env.example'), 'utf8');
   assert.match(example, /^# PSC_LLM_GATEWAY_URL=$/m); assert.match(example, /^# PSC_LLM_VIRTUAL_KEY=$/m);
   assert.match(example, /write-only/i);
+});
+
+// The one observation is served with its date, its limits and the wrong-answer case, and never as Ping's statement.
+test('what we observed once says when, with what, its limits and the wrong-answer case', () => {
+  const seen = REAL_MODE.observed.join(' ');
+  for (const re of [/2026-12-03/, /not Ping's/, /x-llmgw-cache/, /wrong answer/, /one run/i, /for informational questions/]) assert.match(seen, re);
+  assert.ok(UNVERIFIED.every((l) => !/not known to us/.test(l)), 'no line still says a hit report is unknown to us');
 });

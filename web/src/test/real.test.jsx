@@ -178,6 +178,9 @@ describe("Real mode: the Ask-through-the-gateway panel", () => {
     expect(text("limits-real-not")).toMatch(/did not say whether this was served from cache|Whether a call was served from the gateway/);
     expect(text("limits-real-caps")).toMatch(/10 gateway calls per minute and 100 per rolling 24 hours/);
     expect(text("limits-real")).toMatch(/Ping claim, UNVERIFIED on our tenant/);
+    expect(text("limits-real-observed")).toMatch(/2026-12-03.*not Ping's/);
+    expect(text("limits-real-observed")).toMatch(/wrong answer/);
+    expect(text("limits-real")).not.toMatch(/not known to us/);
   });
 
   it("in Real, no text beside the page says the lab is Mock only or that nothing leaves the machine", async () => {
