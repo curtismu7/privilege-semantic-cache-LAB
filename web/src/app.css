@@ -3,9 +3,10 @@
 .app { padding: 0 0 32px; }
 html { font-size: var(--fs, 16px); }
 /* The header's layout is the lab's; the controls' look comes from the shared sheet's shell block and top-menu.css. */
-.shell-bar { position: relative; z-index: 20; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0 -16px; padding: 5px 16px;
+.shell-bar { position: relative; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 -16px; padding: 5px 16px;
   background: var(--box-dark); color: var(--on-box); border-bottom: 3px solid transparent; border-image: var(--accent-gradient) 1; }
-.shell-bar .shell-brand { flex: 0 1 auto; gap: 10px; font-weight: 700; min-width: 11rem; }
+/* One row while it fits; the bar wraps when it does not. The name asks for 11rem (so a larger text size wraps sooner) and grows to its own width. */
+.shell-bar .shell-brand { flex: 1 1 11rem; max-width: max-content; gap: 10px; font-weight: 700; min-width: 0; }
 /* The shared sheet lets the name break anywhere, which spells it down the bar when room runs out: break between words only. */
 /* At most two lines, so a long name cannot grow the bar; the full name is the title. */
 .shell-bar .shell-brand h1 { margin: 0; color: var(--on-box); line-height: 1.1; overflow-wrap: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -36,16 +37,19 @@ html { font-size: var(--fs, 16px); }
   .shell-bar .top-menu__row { gap: 2px; }
   .shell-bar .seg button { padding-inline: 7px; }
   .shell-bar .tbtn.tbtn--squeeze, .shell-bar .tbtn.tbtn--icon { padding-inline: 7px; }
-  .shell-bar .top-menu .top-menu__ctl select { width: 4.5rem; }
+  .shell-bar .top-menu .top-menu__ctl select { width: 5.5rem; }
 }
 /* Phone: the name, Mode and the Menu button. The tabs live in the sheet (this has to beat the .shell-nav display above). */
 @container shell (max-width: 599px) {
   .shell-bar .shell-nav { display: none; }
-  .shell-bar .shell-brand { flex: 1 1 0; min-width: 0; }
+  .shell-bar .shell-brand { flex: 1 1 0; max-width: none; }
   .shell-bar .top-menu__row .top-menu__ctl { display: none; }
 }
-/* The shared bar rules apply inside the bar; the bar's own spacing narrows with the viewport. */
+/* The bar is the query container, and a container query cannot style the container itself: its own spacing and wrapping use the viewport. */
 @media (max-width: 1199px) { .shell-bar { gap: 4px; padding-inline: 10px; } }
+/* Tablet: the tabs take their own row under the name and the tools. */
+@media (min-width: 600px) and (max-width: 899px) { .shell-bar .shell-nav { order: 3; flex: 0 0 100%; } }
+@media (max-width: 599px) { .shell-bar { flex-wrap: nowrap; } }
 /* SHARED DEFECT, remove when shared/standalone-ui.css is fixed: its button[aria-disabled="true"] rule paints the locked Real
    button a light surface in the light theme, under the bar's near-white text, so the word disappears. */
 .shell-bar .seg button[aria-disabled="true"] { background: transparent; color: var(--on-box); }
@@ -63,7 +67,7 @@ html { font-size: var(--fs, 16px); }
 .inline { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 label { display: block; font-size: 13px; font-weight: 600; margin-top: 8px; }
 label.check { display: flex; gap: 8px; align-items: center; font-weight: 600; }
-input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; min-height: 0; accent-color: var(--accent); flex: none; }
+input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; min-height: 0; accent-color: var(--status-info); flex: none; }
 input:not([type]), input[type="text"], input[type="number"], select { max-width: 100%; }
 .stack { display: grid; gap: 12px; min-width: 0; }
 .stack > * { min-width: 0; }
@@ -79,7 +83,7 @@ input:not([type]), input[type="text"], input[type="number"], select { max-width:
 .card--danger { border-top-color: var(--danger-text); }
 .card--neutral { border-top-color: var(--border); }
 .card__title { margin: 2px 0 8px; font-size: 1rem; }
-.kicker { display: block; margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.kicker { display: block; margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
 .card-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .card-grid > * { min-width: 0; }
 .card--pick { cursor: pointer; display: grid; gap: 4px; font: inherit; }
@@ -202,7 +206,7 @@ label:not(.inline):not(.check) > input:not([type="checkbox"]):not([type="radio"]
 /* This lab: the key form, the score bar, the stores, the stories. Tokens only. */
 .keyform { display: grid; gap: 2px; }
 .strict { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; gap: 10px; align-items: center; margin-top: 4px; }
-.strict input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--accent); }
+.strict input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--status-info); }
 .strict output { font: 700 1rem var(--font-mono); }
 .pair { display: grid; gap: 2px; }
 .stores { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 8px; }
@@ -216,7 +220,7 @@ label:not(.inline):not(.check) > input:not([type="checkbox"]):not([type="radio"]
 .scorebar__words { margin: 4px 0 0; font-size: 13px; overflow-wrap: anywhere; }
 .story__say { margin: 8px 0; line-height: 1.5; overflow-wrap: anywhere; }
 a.button { display: inline-block; padding: 6px 12px; border: 1px solid var(--control-border, var(--border)); border-radius: 8px; background: var(--surface-2); color: var(--text); text-decoration: none; font-weight: 600; font-size: 13px; overflow-wrap: anywhere; }
-a.button:hover { border-color: var(--accent); }
+a.button:hover { border-color: var(--text); }
 .card .card { margin-top: 10px; }
 /* A long model name must wrap inside the shared trace and observability panel, never widen the page (layout only; the panels' own styles are vendored). */
 .gw-trace { overflow-wrap: anywhere; }

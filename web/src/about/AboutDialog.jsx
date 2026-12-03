@@ -11,7 +11,7 @@ export default function AboutDialog({ isOpen, onClose, info, version }) {
         <div className="about" data-testid="about-text">
           <h2>{visible(info.name || "Privilege Semantic Cache LAB")} {visible(version || "")}</h2>
           <p>A Demo-tier lab. The Mock engine is simulated: a mock gateway, a stand-in encoder, a vector store stand-in, a mock model and a lab clock.
-            {info.source === "real" ? " Real is on: the Ask panel on the Cache page sends prompts through your Privilege LLM gateway and shows only what it observed. The Mock engine below it still makes no call." : " In Mock nothing leaves this machine."}</p>
+            {info.source === "real" ? " Real is on: the Ask panel on the Cache page sends prompts through your Privilege AI Gateway and shows only what it observed. The Mock engine below it still makes no call." : " In Mock nothing leaves this machine."}</p>
           <p>The encoder is a stand-in (hashed character n-grams): it is <strong>not a real embedding model</strong> and measures shared words, not meaning.</p>
           <p><strong>From the 2026-11-21 release notes:</strong></p>
           <ul>{(info.sourced || []).map((t) => <li key={t}>{visible(t)}</li>)}</ul>

@@ -3,6 +3,7 @@ import { fireEvent } from "@testing-library/react";
 import { MODE_LINES } from "../App.jsx";
 import { validateConfig } from "../../../server/src/customer.js";
 import { jsonResponse } from "./harness.js";
+import aboutSource from "../about/AboutDialog.jsx?raw";
 import { nav, screen, text, useLabHarness, waitFor, within } from "./util.jsx";
 
 const h = useLabHarness();
@@ -243,5 +244,25 @@ describe("shell: mode modal, mode toggle, presenter, talk track, reset", () => {
     await screen.findByTestId("run");
     expect(document.querySelectorAll("main button.primary")).toHaveLength(1);
     expect(screen.getByTestId("key-save")).not.toHaveClass("primary");
+  });
+
+  it("the phone menu closes when a tab is picked", async () => {
+    const user = await h.mount();
+    await user.click(screen.getByTestId("menu-button"));
+    await user.click(within(screen.getByTestId("menu-sheet")).getByRole("link", { name: "Limits (UNVERIFIED)" }));
+    expect(screen.queryByTestId("menu-sheet")).toBeNull();
+    expect(await screen.findByTestId("limits-real")).toBeInTheDocument();
+  });
+
+  it("claims no mode before the server has said one, and offers no Real", async () => {
+    await h.mount({ overrides: { "/api/info": async () => jsonResponse(500, { message: "down" }) }, loaded: false });
+    await screen.findByTestId("load-error");
+    expect(screen.getByTestId("mode-mock")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("mode-real")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("mode-real")).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("calls the gateway by its product name in the About dialog", () => {
+    expect(aboutSource).not.toMatch(/LLM gateway/i);
   });
 });

@@ -85,6 +85,14 @@ export default function App() {
     setResetMsg(ok ? "Reset: the key is back to its default config with an empty cache, the lab clock is at zero, every store is back on, the last run is cleared and the diagram is back in place." : "Reset failed on the server; the view was reloaded.");
   };
 
+  // A tab picked in the phone menu closes the menu: TopMenu owns the sheet, so press its own button, which also takes the focus.
+  const closeMenuOnTab = (event) => {
+    if (!event.target.closest(".sheet > .sheet__nav a[href]")) return;
+    const button = document.querySelector('[data-testid="menu-button"]');
+    button?.click();
+    button?.focus();
+  };
+
   const { source, story, info } = lab;
   const View = PAGES.find((p) => p.id === page).View;
   // The tabs are drawn twice: in the bar, and again in the phone menu sheet (TopMenu's children). A narrow bar shows the short label; the name stays full.
@@ -94,6 +102,7 @@ export default function App() {
       {p.short && <span className="nav-label__short" aria-hidden="true">{p.short}</span>}
     </a>
   ));
+  // Until the server has answered, no mode is claimed and Real is not offered.
   const realOff = info ? info.realAvailable === false : false;
   const realWhy = info?.realReason || "Real is not available. Mock keeps working.";
   const verticals = story ? story.verticals.map((v) => v.id) : ["airlines"];
@@ -104,7 +113,7 @@ export default function App() {
 
   return (
     <div className={`app${presenter ? " app--presenter" : ""}`}>
-      <header className="shell-bar">
+      <header className="shell-bar" onClick={closeMenuOnTab}>
         <span className="shell-brand">
           <span className="shell-logo" aria-hidden="true">PSC</span>
           <h1 title={visible(story?.name || "Privilege Semantic Cache LAB")}>{visible(story?.name || "Privilege Semantic Cache LAB")}</h1>
@@ -113,7 +122,7 @@ export default function App() {
         <nav className="shell-nav shell-bar__nav" aria-label="Lab sections">{tabLinks}</nav>
         <TopMenu
           // Rule 19: the server decides what a mode switch does (POST /api/mode with exactly { source }).
-          mode={{ value: source || "mock", onChange: switchMode, realAvailable: !realOff, realHint: realOff ? realWhy : "Real: the Ask panel sends your prompts to your Privilege AI Gateway (owner-run)", realHintAlways: true }}
+          mode={{ value: source || "", onChange: switchMode, realAvailable: Boolean(info) && !realOff, realHint: realOff ? realWhy : "Real: the Ask panel sends your prompts to your Privilege AI Gateway (owner-run)", realHintAlways: true }}
           vertical={{ value: vertical, onChange: pickVertical, options: verticals }}
           theme={{ value: theme, onChange: pickTheme }}
           fontSize={{ value: fontStep, onChange: setFontStep }}

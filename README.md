@@ -2,7 +2,7 @@
 
 **Tier: Demo.** A standalone lab that shows per-key semantic caching in a Privilege-style AI Gateway: a similar prompt is answered from the key's cache, and the Usage view shows Requests, From cache and Saved.
 
-**Status: step 2 of 3 (web UI, presenter mode, talk track, content pack, Docker), plus Real mode through the Privilege AI Gateway (spec `docs/specs/2026-12-01-real-gateway.md`).** Step 3 (shelf registry entry, proxy route, submodule pin, release) is the owner's integration step and is not done here.
+**Status: step 2 of 3 (web UI, presenter mode, talk track, content pack, Docker), plus Real mode through the Privilege AI Gateway (spec `docs/specs/2026-12-01-real-gateway.md`).** The Demo Shelf registry entry, the proxy route and the submodule pin exist (see below); a release that names this lab's latest changes is the owner's step.
 
 ## Simulated, and not
 - **Simulated (the Mock engine, in Mock and in Real):** the gateway, the embedding model, the vector Redis, the LLM provider, the guard and time. All of it runs in this process with no network call. Real adds one thing that is not simulated: the Ask panel's calls to your own gateway (below). The encoder is a deterministic stand-in (hashed character n-grams, cosine similarity) and is **not a real embedding model**: a paraphrase scores high here only when it reuses words. The Mock or Real modal that opens the page says so (once per browser session).
@@ -48,7 +48,7 @@ Node 26. Heavy work on the Air: `air-test . -- npm test` (git add new files firs
 `GET /api/health`, `/api/info`, `/api/real`, `/api/scenarios`, `/api/key`, `/api/usage`, `/api/story`, `/api/diagram?name=`, `/api/run-observability`; `POST /api/real/ask` (Real only), `/api/scenario/:id`, `/api/run`, `/api/clock/advance`, `/api/similarity`, `/api/mode`, `/api/reset`; `PUT /api/key`, `/api/store`, `/api/provider`. Step 2 added `PUT /api/store` (outage toggle), `PUT /api/provider` (mock model state) and `POST /api/similarity` (read-only score of a pair). Every write is same-origin JSON and bounded.
 
 ## Port
-**7847 is PROVISIONAL**: claimed provisionally, not registered on the board and not in the shelf registry yet. Set `PORT` (7800-7999) to move it.
+**Port 7847** was claimed as PROVISIONAL and is now in the Demo Shelf registry, which also routes `/privilege-semantic-cache-lab/`; the catalog id in `docs/shelf-entry.json` is still a placeholder. Set `PORT` (7800-7999) to move it.
 
 ## Workspaces and branding
 Each browser tab sends `X-Workspace` (default `default`); the key, its cache, the lab clock, the last run and the run log are per workspace (at most 20; the least recently used is forgotten), and Reset clears one. When the cap forgets a tab's workspace (or the server restarts), the server marks the rebuilt workspace (`X-Workspace-Fresh: 1`) and the page says so in a banner and shows the defaults. `customer.config.json` (git-ignored; see `customer.config.example.json`) sets the lab's name, tagline, vertical and the five cast words; a bad field falls back to its default with a warning.

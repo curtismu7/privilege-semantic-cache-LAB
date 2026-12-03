@@ -187,6 +187,9 @@ describe("Real mode: the Ask-through-the-gateway panel", () => {
     const gw = await fake(() => answer("x"));
     const user = await realLab(gw);
     await screen.findByTestId("real-panel");
+    // Exactly one primary in Real: the Ask button. The Mock engine's Run and the key's Save are ordinary buttons.
+    await screen.findByTestId("run");
+    expect([...document.querySelectorAll("main button.primary")].map((b) => b.dataset.testid)).toEqual(["real-ask"]);
     for (const label of ["Semantic cache", "Diagram", "Stories and talk track", "Limits (UNVERIFIED)"]) {
       await nav(user, label);
       await waitFor(() => expect(screen.getByTestId("mode")).toBeInTheDocument());
