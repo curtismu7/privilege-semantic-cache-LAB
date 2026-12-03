@@ -33,7 +33,9 @@ export default function LimitsPage({ lab }) {
         {info.realAvailable
           ? <p data-testid="limits-real-reason">Both settings are in this lab's .env, so the header's Real button works. The Ask panel on the Cache page sends two prompts through the gateway; everything it shows is something it observed.</p>
           : <p data-testid="limits-real-reason">{visible(info.realReason)}</p>}
-        <p className="muted">{visible(info.realMode.claim)}: how the gateway reports a semantic cache hit is not known to us.</p>
+        <p className="muted">{visible(info.realMode.claim)}: the release notes do not say how the gateway reports a semantic cache hit.</p>
+        <h3 className="panel__sub">What we observed once</h3>
+        <List items={info.realMode.observed || []} testId="limits-real-observed" />
         <h3 className="panel__sub">What Real shows</h3>
         <List items={info.realMode.shows} testId="limits-real-shows" />
         <h3 className="panel__sub">What Real does not show</h3>

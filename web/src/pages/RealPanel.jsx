@@ -91,7 +91,7 @@ export default function RealPanel() {
       <p>
         <Chip state="info" testId="real-chip">REAL</Chip> Two prompts go one after the other to <code data-testid="real-via">{visible(real.via || "")}</code>
         {" "}(model <code>{visible(real.model)}</code>) with the llm-scoped key from this lab's own .env. The lab shows only what it observed.
-        {" "}<strong>{CLAIM}</strong>: how the gateway reports a semantic cache hit is not known to us, so this panel never labels a call hit or miss unless a header in its response says so.
+        {" "}<strong>{CLAIM}</strong>: the release notes do not say how the gateway reports a semantic cache hit, so this panel never labels a call hit or miss unless a header in its response says so. What we saw once is on the Limits page.
       </p>
 
       {real.keyRejected && (

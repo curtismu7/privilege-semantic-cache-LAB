@@ -14,7 +14,7 @@ export const UNVERIFIED = Object.freeze([
   'Guard order: the lab runs the guard before the cache lookup. Whether the product runs it before or after is not confirmed.',
   'Redis outage behaviour: the lab shows a named error and makes no model call. Whether the product serves from the model or refuses is not confirmed; the lab claims neither.',
   'Scope limits of the cache (language, tool calls, media, flagged prompts): from the 2026-11-23 deck, a Ping claim that is UNVERIFIED on our tenant. The lab models none of them as a rule (see the scope-limits card on the Limits page).',
-  'How the Privilege gateway reports a semantic cache hit (a header, a field, nothing) is not known to us: beyond one sentence in the 2026-11-21 release notes, everything this lab says about the cache is its own model. Real mode therefore never labels a call hit or miss; it quotes a cache header only when the gateway sent one that says so (Ping claim, UNVERIFIED on our tenant).',
+  'How the Privilege gateway reports a semantic cache hit is not documented in the 2026-11-21 release notes. We observed one way once (the Real mode card on the Limits page); we do not know that it holds on another tenant or build. Real mode therefore never labels a call hit or miss; it quotes a cache header only when the gateway sent one that says so (Ping claim, UNVERIFIED on our tenant).',
   'The similarity scale, the strictness values, the TTL semantics (a hit does not extend a TTL in the lab) and the entry cap are the lab\'s own.',
 ]);
 
@@ -63,6 +63,13 @@ export const LAB_MODEL = Object.freeze([
 // Real mode (spec docs/specs/2026-12-01-real-gateway.md): what it shows, what it does not, and its caps. The one place these are written; the Limits page, the README and the talk track say the same.
 export const REAL_MODE = Object.freeze({
   claim: 'Ping claim, UNVERIFIED on our tenant',
+  // One run on one tenant, with an encoder of our own. Not a Ping statement and not something this lab re-checks.
+  observed: Object.freeze([
+    'Observed on 2026-12-03 on our lab tenant, with a stand-in encoder of our own (not Ping\'s): responses carried the header x-llmgw-cache with the value hit, miss or bypass, and a hit also carried x-llmgw-cache-similarity.',
+    'A repeated question and a reworded one were hits (similarity 1.0000 and 0.9766). Two different countries were not.',
+    'The wrong answer can come back: a request to move money one way between two accounts, then the same request the other way round, was a hit (0.9928), so the second got the first answer. Treat such a cache as for informational questions, not for actions.',
+    'This was one run with one embedding model at match strictness 0.95. Other models, strictness values and gateway builds can behave differently.',
+  ]),
   shows: Object.freeze([
     'The HTTP status of each call, and the wall-clock time the lab measured for it (milliseconds).',
     `The response text, trimmed to ${REAL_LIMITS.textChars} characters, and the token usage only if the response reports it (the numbers it sent, as it sent them).`,
@@ -72,7 +79,7 @@ export const REAL_MODE = Object.freeze({
   ]),
   doesNotShow: Object.freeze([
     'Whether a call was served from the gateway\'s cache. Unless the gateway\'s own header says so, the lab says "the gateway did not say whether this was served from cache"; latency and identical text are hints, not proof.',
-    'A similarity score or a strictness from the gateway. The score, the strictness line, HIT and MISS, Usage and Saved on the Cache page are the Mock engine\'s: the lab\'s own model, with a stand-in encoder that is not a real embedding model.',
+    'The gateway\'s strictness. A similarity appears only if the gateway sends it in a cache header, quoted as sent. The score, the strictness line, HIT and MISS, Usage and Saved on the Cache page are the Mock engine\'s: the lab\'s own model, with a stand-in encoder that is not a real embedding model.',
     'Which embedding model, vector Redis, strictness or TTL the gateway\'s route uses, and whether the cache is scoped by key only or also by user (an open question).',
     'Anything the deck\'s scope limits say (English text only; no tool calls, media or flagged prompts): they are a Ping claim, UNVERIFIED on our tenant, and Real does not test them.',
   ]),

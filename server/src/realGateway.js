@@ -1,7 +1,7 @@
 // Real mode: the lab's one outbound path. It sends a prompt through the owner's Privilege LLM gateway (the Anthropic lane, as privilege-gateway-client-LAB
 // does for the same gateway) and reports ONLY what it observed: the HTTP status, the wall-clock latency, the response text, the token usage the response
-// reports, and the response headers on an allowlist. It never says whether a call was served from the gateway's cache: how the gateway reports that is
-// UNVERIFIED (spec docs/specs/2026-12-01-real-gateway.md).
+// reports, and the response headers on an allowlist. It never says itself whether a call was served from the gateway's cache: it only quotes a header that
+// does. How the gateway reports that is undocumented (spec docs/specs/2026-12-01-real-gateway.md; one observation is in banner.js).
 //
 // The key (PSC_LLM_VIRTUAL_KEY) is write-only. It is read once, here, into a closure: no object this module returns holds it, and everything that leaves
 // this module (response text, header values, error messages) is scrubbed of it as a second line of defence.
@@ -32,7 +32,7 @@ export const REAL_LIMITS = Object.freeze({
 
 // The scripted pairs: an original and a second wording. They are plain text the visitor can edit; nothing here is a claim about the product.
 export const REAL_PAIRS = Object.freeze([
-  { id: 'reworded', label: 'The same question, reworded', first: 'How do I reset my password?', second: 'I forgot my password. How can I change it?' },
+  { id: 'reworded', label: 'The same question, reworded', first: 'What is the capital of Spain?', second: 'Which city is the capital of Spain?' },
   { id: 'identical', label: 'The same text twice', first: 'How do I reset my password?', second: 'How do I reset my password?' },
   { id: 'weekend', label: 'Another rewording', first: 'What are your opening hours at the weekend?', second: 'When are you open on Saturday and Sunday?' },
   { id: 'unrelated', label: 'Two unrelated questions', first: 'How do I reset my password?', second: 'What is the capital of France?' },
