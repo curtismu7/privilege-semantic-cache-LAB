@@ -19,7 +19,7 @@ const GROUPS = [
   { pin: 'web/src/diagram-kit/diagram-kit.sha256', dir: 'web/src/diagram-kit', files: ['DiagramKit.jsx', 'DiagramKit.test.jsx', 'diagram-kit.css', 'diagramKit.js', 'diagramKit.test.js'] },
   { pin: 'web/src/gateway-trace/gateway-trace.sha256', dir: 'web/src/gateway-trace', files: ['GatewayTrace.jsx', 'gateway-trace.css', 'gateway-trace.test.jsx'], server: { 'gatewayTrace.js': 'server/src/gatewayTrace.js' } },
   { pin: 'web/src/talk-track/talk-track.sha256', dir: 'web/src/talk-track', files: ['TalkTrackDialog.jsx'] },
-  { pin: 'server/test/vendored-server.sha256', dir: 'server/src', files: ['health.js', 'doctor.js'] }, // shared/health and shared/doctor
+  { pin: 'server/test/vendored-server.sha256', dir: 'server/src', files: ['health.js', 'doctor.js', 'shelfLink.js'] }, // shared/health, shared/doctor and shared/shelf-link-server
   { pin: 'web/src/mode-modal/mode-modal.sha256', dir: 'web/src/mode-modal', files: ['ModeModal.jsx', 'mode-modal.css'] },
   { pin: 'web/src/components/JsonPane.sha256', dir: 'web/src/components', files: ['JsonPane.jsx'] },
 ];

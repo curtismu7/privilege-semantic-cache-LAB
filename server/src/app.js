@@ -17,6 +17,7 @@ import { allPassed } from './doctor.js';
 import { ENCODER_LABEL, EMBEDDING_MODEL_IDS, cacheScore, embed, isEmbeddingModel } from './encoder.js';
 import { LabError, invalidPrompt, invalidRequest } from './errors.js';
 import { createHealth } from './health.js';
+import { mountShelfRoute } from './shelfLink.js';
 import { runPrompt, usageView } from './path.js';
 import { MAX_RUNS, STREAMS, buildRunRecord, decisionLine, eventsFor, scenarioRuns, spanMs } from './runObs.js';
 import { RunObsError } from './runObservability.js';
@@ -81,6 +82,10 @@ export function createApp({
   };
 
   app.use('/api/health', health.router);
+  // GET /api/shelf: the Demo Shelf URL for the header's Shelf link (shared/shelf-link-server; SHELF_URL, null when unset).
+  const shelf = express.Router();
+  mountShelfRoute(shelf, { env });
+  app.use('/api', shelf);
 
   // Every run, live or scenario, leaves the same things behind: one stdout line per decision, the last-run record for the panel and a trace.
   // runs: [{ prompt, out }]; originMs: the lab-clock time that maps to the start of the run.
