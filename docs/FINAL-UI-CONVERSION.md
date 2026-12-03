@@ -9,7 +9,7 @@ State at the end: **NOT COMPLETE: parked items below**
 - [x] **4 Mode modal**: shared ModeModal; lines unchanged in meaning. Real is offered only with its settings; the Real path is tested against a fake gateway on loopback (`server/test/real.test.js`, `web/src/test/real.test.jsx`).
 - [x] **5 Agent run**: N/A, no agent.
 - [x] **6 Story**: N/A, no Story mode.
-- [x] **7 Ping names**: "LLM gateway" is now "AI Gateway" in page text, run observability, README, talk track, safety note and content pack. The diagram's two box labels are parked.
+- [x] **7 Ping names**: "LLM gateway" is now "AI Gateway" in page text, run observability, README, talk track, safety note and content pack. The diagram says it too (diagram-studio #43, re-exported).
 - [x] **8 Airline default**: `airlines`, AirGuard Airlines on a fresh run (unchanged).
 - [x] **9 Take and e2e**: N/A, none.
 - [x] **10 Docs**: README, CLAUDE.md, content pack, shelf entry text.
@@ -21,7 +21,7 @@ State at the end: **NOT COMPLETE: parked items below**
 
 ## Parked
 
-1. **Diagram box labels** "Gateway" and "Gateway returns the answer" (and the group and edge text): `server/diagrams/semantic-cache.json` is a byte copy from diagram-studio; rename it there, re-export and re-pin.
+1. **Done, no longer parked:** the diagram's boxes, group, arrows and steps say "AI Gateway" (renamed in diagram-studio PR #43, re-exported and re-pinned).
 2. **Fixed, no longer parked:** the locked Real button that was unreadable in the light theme is fixed in `shared/standalone-ui.css` (AI-DEMO-Standalone #887, re-copied here); the lab override is removed.
 3. **Shared CSS this lab cannot change:** `run-observability.css` has side stripes, 12px text and uppercase tracked labels (rules S1, T5, step 2f), and `gateway-trace.css` fills its step-number circles red.
 4. **Shared panel wording:** the run-observability panel says "agent gateway" and shows an "Agent gateway" layer; the standard retires that label, and this lab has no such hop.

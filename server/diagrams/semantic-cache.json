@@ -9,7 +9,7 @@
       "color": "dark"
     },
     "gw": {
-      "label": "Gateway: the LLM key",
+      "label": "AI Gateway: the LLM key",
       "color": "red"
     },
     "store": {
@@ -35,7 +35,7 @@
     {
       "id": "gw",
       "group": "gw",
-      "label": "Gateway",
+      "label": "AI Gateway",
       "sub": [
         "Match strictness and TTL are set per key (release notes)"
       ],
@@ -77,7 +77,7 @@
     {
       "id": "ret",
       "group": "gw",
-      "label": "Gateway returns the answer",
+      "label": "AI Gateway returns the answer",
       "sub": [
         "Back to the app",
         "Usage tab: Requests, From cache, Saved (release notes)",
@@ -106,7 +106,7 @@
     {
       "source": "vector",
       "target": "ret",
-      "label": "4a hit above the key’s strictness: cached answer to the gateway"
+      "label": "4a hit above the key’s strictness: cached answer to the AI Gateway"
     },
     {
       "source": "gw",
@@ -117,7 +117,7 @@
     {
       "source": "model",
       "target": "ret",
-      "label": "5 fresh answer to the gateway, stored with the key’s TTL"
+      "label": "5 fresh answer to the AI Gateway, stored with the key’s TTL"
     }
   ],
   "steps": [
@@ -146,7 +146,7 @@
     },
     {
       "title": "A close match is a hit",
-      "what": "In the lab model, if the closest earlier prompt is at or above the key’s match strictness, its cached answer goes back through the gateway and the model is not called. The Usage tab counts it under From cache.",
+      "what": "In the lab model, if the closest earlier prompt is at or above the key’s match strictness, its cached answer goes back through the AI Gateway and the model is not called. The Usage tab counts it under From cache.",
       "why": "UNVERIFIED: how Saved is computed (tokens or cost).",
       "edges": [
         3
@@ -154,7 +154,7 @@
     },
     {
       "title": "No match is a miss",
-      "what": "In the lab model the gateway calls the model, the fresh answer is stored with the key’s TTL, and a later similar prompt can reuse it until the TTL passes. The Usage tab counts the request.",
+      "what": "In the lab model the AI Gateway calls the model, the fresh answer is stored with the key’s TTL, and a later similar prompt can reuse it until the TTL passes. The Usage tab counts the request.",
       "edges": [
         4,
         5
