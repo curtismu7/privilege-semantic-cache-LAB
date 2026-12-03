@@ -35,7 +35,7 @@ describe("Real mode: the Ask-through-the-gateway panel", () => {
     expect(modal.textContent).toMatch(/never calls a call a hit or a miss/);
     expect(text("mode")).toBe("Real");
     expect(screen.getByTestId("mode-real")).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByTestId("mode-real")).not.toBeDisabled();
+    expect(screen.getByTestId("mode-real")).toHaveAttribute("aria-disabled", "false");
     await screen.findByTestId("real-panel");
     expect(screen.getByTestId("mock-engine-note")).toHaveTextContent(/never call the gateway/);
     expect(screen.getByTestId("run")).toHaveTextContent("Run on the Mock engine");
@@ -150,7 +150,7 @@ describe("Real mode: the Ask-through-the-gateway panel", () => {
     expect(screen.queryByTestId("real-panel")).toBeNull();
     expect(screen.queryByTestId("mock-engine-note")).toBeNull();
     expect(await screen.findByTestId("run")).toHaveTextContent("Run on this key");
-    expect(screen.getByTestId("mode-real")).not.toBeDisabled();
+    expect(screen.getByTestId("mode-real")).toHaveAttribute("aria-disabled", "false");
     await user.click(screen.getByTestId("run"));
     await screen.findByTestId("verdict");
     await user.click(screen.getByTestId("mode-real"));
@@ -168,7 +168,7 @@ describe("Real mode: the Ask-through-the-gateway panel", () => {
 
   it("without the settings: Real is disabled with the plain reason that names them, there is no panel, and the Limits page says what Real shows, does not show and its caps", async () => {
     const user = await h.mount();
-    expect(screen.getByTestId("mode-real")).toBeDisabled();
+    expect(screen.getByTestId("mode-real")).toHaveAttribute("aria-disabled", "true");
     expect(text("real-reason")).toMatch(/needs PSC_LLM_GATEWAY_URL .* and PSC_LLM_VIRTUAL_KEY/);
     expect(screen.queryByTestId("real-panel")).toBeNull();
     await nav(user, "Limits (UNVERIFIED)");
@@ -187,6 +187,9 @@ describe("Real mode: the Ask-through-the-gateway panel", () => {
     const gw = await fake(() => answer("x"));
     const user = await realLab(gw);
     await screen.findByTestId("real-panel");
+    // Exactly one primary in Real: the Ask button. The Mock engine's Run and the key's Save are ordinary buttons.
+    await screen.findByTestId("run");
+    expect([...document.querySelectorAll("main button.primary")].map((b) => b.dataset.testid)).toEqual(["real-ask"]);
     for (const label of ["Semantic cache", "Diagram", "Stories and talk track", "Limits (UNVERIFIED)"]) {
       await nav(user, label);
       await waitFor(() => expect(screen.getByTestId("mode")).toBeInTheDocument());

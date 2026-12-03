@@ -3,6 +3,7 @@ import { fireEvent } from "@testing-library/react";
 import { MODE_LINES } from "../App.jsx";
 import { validateConfig } from "../../../server/src/customer.js";
 import { jsonResponse } from "./harness.js";
+import aboutSource from "../about/AboutDialog.jsx?raw";
 import { nav, screen, text, useLabHarness, waitFor, within } from "./util.jsx";
 
 const h = useLabHarness();
@@ -27,11 +28,15 @@ describe("shell: mode modal, mode toggle, presenter, talk track, reset", () => {
   });
 
   it("shows the mode in the header and a Mock / Real toggle: Mock pressed, Real DISABLED with the plain reason from the server", async () => {
-    await h.mount();
+    const user = await h.mount();
     expect(text("mode")).toBe("Mock");
     expect(screen.getByTestId("mode-mock")).toHaveAttribute("aria-pressed", "true");
     const real = screen.getByTestId("mode-real");
-    expect(real).toBeDisabled();
+    // The shared control locks Real with aria-disabled (it stays focusable so its reason can be read) and ignores the press.
+    expect(real).toHaveAttribute("aria-disabled", "true");
+    await user.click(real);
+    expect(h.lab.calls.filter((c) => c.path === "/api/mode")).toEqual([]);
+    expect(text("mode")).toBe("Mock");
     const info = await h.lab.json("/api/info");
     expect(real).toHaveAttribute("title", info.realReason);
     expect(text("real-reason")).toBe(info.realReason);
@@ -42,7 +47,7 @@ describe("shell: mode modal, mode toggle, presenter, talk track, reset", () => {
     // a page that was told Real is available (the server still refuses it)
     const user = await h.mount({ overrides: { "/api/info": async (_init, _u, go) => { const r = await go(); return jsonResponse(200, { ...(await r.json()), realAvailable: true }); } } });
     const real = screen.getByTestId("mode-real");
-    expect(real).not.toBeDisabled();
+    expect(real).toHaveAttribute("aria-disabled", "false");
     await user.click(real);
     await waitFor(() => expect(screen.getByTestId("mode-error-banner")).toHaveTextContent(/needs PSC_LLM_GATEWAY_URL/));
     expect(text("mode")).toBe("Mock");
@@ -225,5 +230,39 @@ describe("shell: mode modal, mode toggle, presenter, talk track, reset", () => {
     await user.click(screen.getByTestId("about-limits-link"));
     await waitFor(() => expect(window.location.hash).toBe("#limits"));
     await screen.findByTestId("limits-sourced");
+  });
+
+  it("uses the shared header: one View menu for theme and text size, the tabs again in the phone sheet, and one primary action", async () => {
+    const user = await h.mount();
+    expect(screen.getByTestId("mode-seg")).toBeInTheDocument();
+    expect(screen.queryByTestId("mode-toggle")).toBeNull();
+    for (const id of ["theme-select", "font-select", "font-stepper"]) expect(screen.queryByTestId(id)).toBeNull();
+    await user.click(screen.getByTestId("view-menu"));
+    expect(screen.getByTestId("view-theme-dark")).toBeInTheDocument();
+    await user.click(screen.getByTestId("menu-button"));
+    expect(within(screen.getByTestId("menu-sheet")).getByRole("link", { name: "Limits (UNVERIFIED)" })).toBeInTheDocument();
+    await screen.findByTestId("run");
+    expect(document.querySelectorAll("main button.primary")).toHaveLength(1);
+    expect(screen.getByTestId("key-save")).not.toHaveClass("primary");
+  });
+
+  it("the phone menu closes when a tab is picked", async () => {
+    const user = await h.mount();
+    await user.click(screen.getByTestId("menu-button"));
+    await user.click(within(screen.getByTestId("menu-sheet")).getByRole("link", { name: "Limits (UNVERIFIED)" }));
+    expect(screen.queryByTestId("menu-sheet")).toBeNull();
+    expect(await screen.findByTestId("limits-real")).toBeInTheDocument();
+  });
+
+  it("claims no mode before the server has said one, and offers no Real", async () => {
+    await h.mount({ overrides: { "/api/info": async () => jsonResponse(500, { message: "down" }) }, loaded: false });
+    await screen.findByTestId("load-error");
+    expect(screen.getByTestId("mode-mock")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("mode-real")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("mode-real")).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("calls the gateway by its product name in the About dialog", () => {
+    expect(aboutSource).not.toMatch(/LLM gateway/i);
   });
 });

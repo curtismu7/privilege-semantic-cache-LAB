@@ -35,7 +35,7 @@ export default function SimilarityView({ embeddingModel, strictness, setStrictne
   return (
     <Card kicker={`${mock ? "Mock engine: s" : "S"}imilarity`} title="One pair against the strictness line" testId="similarity-view">
       <p className="muted">The score is the stand-in encoder's (hashed character n-grams, not a real embedding model): it measures shared words, not meaning. Move the strictness and the same pair flips between HIT and MISS. Nothing is stored or counted here.</p>
-      <div className="seg" role="group" aria-label="Sample pairs">
+      <div className="controls" role="group" aria-label="Sample pairs">
         {PAIRS.map((p) => <button key={p.id} type="button" onClick={() => pick(p)} data-testid={`pair-${p.id}`}>{p.label}</button>)}
       </div>
       <div className="pair">
@@ -46,7 +46,7 @@ export default function SimilarityView({ embeddingModel, strictness, setStrictne
           <textarea rows={2} value={b} onChange={(e) => { setB(e.target.value); setScore(undefined); latest.current += 1; setBusy(false); }} maxLength={limits.maxPromptChars + 1000} data-testid="pair-b" />
         </label>
       </div>
-      <div className="seg">
+      <div className="controls">
         <button type="button" onClick={() => ask()} disabled={busy} data-testid="pair-score">Score this pair</button>
         <span className="muted">Encoder: <code>{visible(embeddingModel)}</code></span>
       </div>

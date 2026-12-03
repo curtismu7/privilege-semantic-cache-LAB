@@ -114,7 +114,7 @@ export default function CachePage({ lab }) {
       <section className="card" data-testid="scenarios" aria-label="Scenarios">
         <p className="kicker">Scenarios</p>
         <h2 className="card__title">Nine scripted runs, each with a hand-written expected result</h2>
-        <div className="seg" role="group" aria-label="Scenarios">
+        <div className="controls" role="group" aria-label="Scenarios">
           {scenarios.map((s) => <button key={s.id} type="button" aria-pressed={active === s.id} disabled={lab.busy} onClick={() => runScenario(s.id)} data-testid={`scenario-${s.id}`}>{s.title}</button>)}
         </div>
         {activeScenario ? <p data-testid="scenario-summary">{visible(activeScenario.story)}</p> : <p className="muted">A scenario runs on its own fresh lab and clock and never touches the key below.</p>}
@@ -134,8 +134,10 @@ export default function CachePage({ lab }) {
             <p className="muted" data-testid="prompt-count">{prompt.length} of {limits.maxPromptChars} characters</p>
             {promptTooLong && <p className="field-error" role="alert" data-testid="prompt-error">The prompt is over {limits.maxPromptChars} characters; the server refuses it.</p>}
             <label className="check"><input type="checkbox" checked={guardBlocked} onChange={(e) => setGuardBlocked(e.target.checked)} data-testid="guard-blocked" /> The guard blocks this prompt (the lab runs the guard before the cache; the product's order is UNVERIFIED)</label>
-            <div className="seg">
-              <button type="button" className="primary" onClick={run} disabled={lab.busy || promptEmpty} data-testid="run">{real ? "Run on the Mock engine" : "Run on this key"}</button>
+            <div className="controls">
+              {real
+                ? <button type="button" onClick={run} disabled={lab.busy || promptEmpty} data-testid="run">Run on the Mock engine</button>
+                : <button type="button" className="primary" onClick={run} disabled={lab.busy || promptEmpty} data-testid="run">Run on this key</button>}
               {dirty && <span className="muted" data-testid="run-hint">Unsaved settings: a run uses the saved key.</span>}
               {promptEmpty && <span className="muted">Type a prompt to run it.</span>}
             </div>

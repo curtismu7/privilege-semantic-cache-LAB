@@ -42,7 +42,7 @@ function CallCard({ c }) {
   );
 }
 
-// Real mode: two prompts, one after the other, through the Privilege LLM gateway. It shows only what was observed and never calls a response a hit or a miss.
+// Real mode: two prompts, one after the other, through the Privilege AI Gateway. It shows only what was observed and never calls a response a hit or a miss.
 export default function RealPanel() {
   const [real, setReal] = useState(null);
   const [first, setFirst] = useState("");
@@ -87,7 +87,7 @@ export default function RealPanel() {
   const said = result?.calls.map((c) => c.gatewayStatement).filter(Boolean) ?? [];
 
   return (
-    <Card tone="warn" kicker="Real: through your Privilege LLM gateway" title="Ask through the gateway" testId="real-panel">
+    <Card tone="warn" kicker="Real: through your Privilege AI Gateway" title="Ask through the gateway" testId="real-panel">
       <p>
         <Chip state="info" testId="real-chip">REAL</Chip> Two prompts go one after the other to <code data-testid="real-via">{visible(real.via || "")}</code>
         {" "}(model <code>{visible(real.model)}</code>) with the llm-scoped key from this lab's own .env. The lab shows only what it observed.
@@ -100,7 +100,7 @@ export default function RealPanel() {
         </p>
       )}
 
-      <div className="seg" role="group" aria-label="Scripted prompt pairs">
+      <div className="controls" role="group" aria-label="Scripted prompt pairs">
         {real.pairs.map((p) => <button key={p.id} type="button" aria-pressed={pair === p.id} onClick={() => pick(p.id)} disabled={busy} data-testid={`real-pair-${p.id}`}>{p.label}</button>)}
         <button type="button" aria-pressed={pair === "own"} onClick={() => { setPair("own"); setFirst(""); setSecond(""); }} disabled={busy} data-testid="real-pair-own">Type my own</button>
       </div>
@@ -116,7 +116,7 @@ export default function RealPanel() {
       </div>
       {(first.length > max || second.length > max) && <p className="field-error" role="alert" data-testid="real-too-long">A Real prompt is at most {max} characters (every character is billed to the key's owner); the lab refuses more.</p>}
 
-      <div className="seg">
+      <div className="controls">
         <button type="button" className="primary" onClick={ask} disabled={busy || bad(first) || bad(second) || capped} data-testid="real-ask">{busy ? "Asking the gateway..." : "Ask through the gateway (2 calls)"}</button>
         {(bad(first) || bad(second)) && !busy && <span className="muted">Both prompts need text.</span>}
       </div>

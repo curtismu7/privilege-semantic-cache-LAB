@@ -14,7 +14,7 @@ export default function Controls({ view, bounds, onAdvance, onStore, onProvider,
       <p className="kicker">{mock ? "Mock engine: lab controls" : "Lab controls"}</p>
       <h2 className="card__title">Clock, store outage and model state</h2>
       <p>Lab clock: <strong data-testid="clock">{clock(view.clockMs)}</strong> <span className="muted">(nothing waits; only this control moves it)</span></p>
-      <div className="seg" role="group" aria-label="Advance the lab clock">
+      <div className="controls" role="group" aria-label="Advance the lab clock">
         {ADVANCES.map(([label, ms]) => <button key={ms} type="button" disabled={busy} onClick={() => onAdvance(ms)} data-testid={`advance-${ms}`}>{label}</button>)}
         <label className="inline">Advance by (ms)
           <input type="number" min="0" max={bounds.maxAdvanceMs} step="1" inputMode="numeric" value={Number.isNaN(custom) ? "" : custom} onChange={(e) => setCustom(e.target.value === "" ? NaN : Number(e.target.value))} data-testid="advance-custom" aria-invalid={bad || undefined} />

@@ -1,4 +1,4 @@
-// Real mode: the lab's one outbound path. It sends a prompt through the owner's Privilege LLM gateway (the Anthropic lane, as privilege-gateway-client-LAB
+// Real mode: the lab's one outbound path. It sends a prompt through the owner's Privilege AI Gateway (the Anthropic lane, as privilege-gateway-client-LAB
 // does for the same gateway) and reports ONLY what it observed: the HTTP status, the wall-clock latency, the response text, the token usage the response
 // reports, and the response headers on an allowlist. It never says itself whether a call was served from the gateway's cache: it only quotes a header that
 // does. How the gateway reports that is undocumented (spec docs/specs/2026-12-01-real-gateway.md; one observation is in banner.js).

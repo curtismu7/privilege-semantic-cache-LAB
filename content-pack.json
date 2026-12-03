@@ -55,8 +55,8 @@
     },
     {
       "id": "real-gateway",
-      "term": "Real mode: through the Privilege LLM gateway",
-      "definition": "Real sends two prompts through the owner's Privilege LLM gateway and shows only what it observed: status, time, answer, usage and allowlisted headers. It never labels a call hit or miss unless a header the gateway sent says so (Ping claim, UNVERIFIED on our tenant); the Mock engine stays the lab's own model. Capped at 10 calls a minute and 100 a day."
+      "term": "Real mode: through the Privilege AI Gateway",
+      "definition": "Real sends two prompts through the owner's Privilege AI Gateway and shows only what it observed: status, time, answer, usage and allowlisted headers. It never labels a call hit or miss unless a header the gateway sent says so (Ping claim, UNVERIFIED on our tenant); the Mock engine stays the lab's own model. Capped at 10 calls a minute and 100 a day."
     },
     {
       "id": "stand-in-encoder",
