@@ -46,7 +46,7 @@ describe("Real mode: the Ask-through-the-gateway panel", () => {
     const gw = await fake((n) => answer(`Answer ${n}.`, { "x-secret-thing": "no" }));
     const user = await realLab(gw);
     await screen.findByTestId("real-panel");
-    expect(screen.getByTestId("real-first").value).toMatch(/reset my password/);
+    expect(screen.getByTestId("real-first").value).toMatch(/capital of Spain/);
     await user.click(screen.getByTestId("real-ask"));
     await screen.findByTestId("real-result");
     const asks = h.lab.calls.filter((c) => c.path === "/api/real/ask");

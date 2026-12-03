@@ -228,6 +228,13 @@ test('the header allowlist: names containing "cache", plus request ids; nothing 
   for (const n of ['set-cookie', 'authorization', 'x-api-key', 'server', 'content-type', 'x-trace', 'age', 'x-ratelimit-remaining']) assert.equal(headerAllowed(n), false, n);
 });
 
+// The default pair is the one a presenter presses first. This one was a hit through the real gateway on 2026-12-03 (0.9766);
+// the password rewording it replaces scored 0.86 against a 0.95 line and always missed.
+test('the default pair is a rewording that was observed to hit', () => {
+  assert.equal(REAL_PAIRS[0].id, 'reworded');
+  assert.deepEqual([REAL_PAIRS[0].first, REAL_PAIRS[0].second], ['What is the capital of Spain?', 'Which city is the capital of Spain?']);
+});
+
 test('the scripted pairs are plain, short, valid prompts and cover reworded, identical and unrelated', () => {
   assert.ok(REAL_PAIRS.length >= 3);
   assert.deepEqual(['reworded', 'identical', 'unrelated'].filter((id) => !REAL_PAIRS.some((p) => p.id === id)), []);

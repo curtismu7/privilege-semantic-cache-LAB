@@ -32,7 +32,7 @@ export const REAL_LIMITS = Object.freeze({
 
 // The scripted pairs: an original and a second wording. They are plain text the visitor can edit; nothing here is a claim about the product.
 export const REAL_PAIRS = Object.freeze([
-  { id: 'reworded', label: 'The same question, reworded', first: 'How do I reset my password?', second: 'I forgot my password. How can I change it?' },
+  { id: 'reworded', label: 'The same question, reworded', first: 'What is the capital of Spain?', second: 'Which city is the capital of Spain?' },
   { id: 'identical', label: 'The same text twice', first: 'How do I reset my password?', second: 'How do I reset my password?' },
   { id: 'weekend', label: 'Another rewording', first: 'What are your opening hours at the weekend?', second: 'When are you open on Saturday and Sunday?' },
   { id: 'unrelated', label: 'Two unrelated questions', first: 'How do I reset my password?', second: 'What is the capital of France?' },
