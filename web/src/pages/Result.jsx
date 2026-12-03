@@ -10,7 +10,7 @@ const sentence = (t) => { const x = String(t ?? "").trim().replace(/[.\s]+$/, ""
 const ms = (n) => `${Number(n).toLocaleString("en-US")} ms`;
 const OUTCOME = { hit: ["ok", "HIT"], miss: ["info", "MISS"], blocked: ["warn", "BLOCKED"], error: ["bad", "ERROR"] };
 const BASIS = "Simulated: the lab's own mock gateway computed every decision, so each is marked checked. The hosts are .example names and the credentials shown are lab mocks, never real ones. How the real product words its response is UNVERIFIED.";
-const OBS_NOTE = "In this lab: Agent is the calling app, Privilege is the lab's model of the LLM gateway (its guard and cache decisions), Resource server is the mock model. Person, Authorize and Agent gateway have nothing to log here and the panel says so. Times are when the lab computed them.";
+const OBS_NOTE = "In this lab: Agent is the calling app, Privilege is the lab's model of the AI Gateway (its guard and cache decisions), Resource server is the mock model. Person, Authorize and Agent gateway have nothing to log here and the panel says so. Times are when the lab computed them.";
 
 export const OutcomeChip = ({ outcome, testId }) => { const [state, word] = OUTCOME[outcome] || ["none", String(outcome).toUpperCase()]; return <Chip state={state} testId={testId}>{word}</Chip>; };
 

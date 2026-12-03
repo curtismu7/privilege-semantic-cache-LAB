@@ -12,7 +12,7 @@ The story is told for {{castBrand}}, an invented example. The verticals change t
 
 ## What is simulated, and what is not
 
-Everything is simulated in Mock: the gateway, the embedding model, the vector Redis, the model provider and time. In Mock the lab makes no outbound call and a guard refuses any. In Real the lab sends your prompts through your own Privilege LLM gateway (next section); the Mock engine on the same page stays simulated whatever the header says, and its HIT and MISS are this lab's own model.
+Everything is simulated in Mock: the gateway, the embedding model, the vector Redis, the model provider and time. In Mock the lab makes no outbound call and a guard refuses any. In Real the lab sends your prompts through your own Privilege AI Gateway (next section); the Mock engine on the same page stays simulated whatever the header says, and its HIT and MISS are this lab's own model.
 
 Say plainly that the encoder is a stand-in. It hashes character groups into numbers and compares them; it is not a real embedding model and it measures shared words, not meaning. A paraphrase scores high here only when it reuses words. Do not let anyone read a score on this page as a measure of how a real embedding model would rate the pair.
 

@@ -55,10 +55,10 @@ export function eventsFor(runs, { baseMs, originMs = 0 }) {
 const WHY = {
   person: 'This lab has no signed-in person: the key belongs to an app.',
   authorize: 'This lab has no separate authorization decision: the guard and the cache lookup are shown under Privilege.',
-  gateway: 'This lab has no agent gateway hop. The lab model of the LLM gateway is shown under Privilege.',
+  gateway: 'This lab has no agent gateway hop. The lab model of the AI Gateway is shown under Privilege.',
   agent: 'No call was made.', privilege: 'No call was made.', resource: 'No model provider was called in this run (a hit, a blocked prompt or an outage never reaches it).',
 };
-const PRODUCT = { agent: 'lab mock app', privilege: 'lab mock LLM gateway', resource: 'lab mock model provider' };
+const PRODUCT = { agent: 'lab mock app', privilege: 'lab mock AI Gateway', resource: 'lab mock model provider' };
 
 export function mockLayers(events) {
   return LAYERS.map((layer) => ({

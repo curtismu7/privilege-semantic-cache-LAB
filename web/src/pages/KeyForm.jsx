@@ -48,8 +48,8 @@ export default function KeyForm({ draft, setDraft, saved, bounds, models, stores
         </label>
         {problems.ttlMs && <p className="field-error" role="alert" data-testid="key-ttl-error">{problems.ttlMs}</p>}
       </div>
-      <div className="seg">
-        <button type="button" className="primary" onClick={onSave} disabled={saving || blank(draft)} data-testid="key-save">Save the key (the cache is kept)</button>
+      <div className="controls">
+        <button type="button" onClick={onSave} disabled={saving || blank(draft)} data-testid="key-save">Save the key (the cache is kept)</button>
         {dirty ? <Chip state="warn" testId="key-dirty">unsaved changes</Chip> : <Chip state="ok" testId="key-saved">saved</Chip>}
         <span className="muted">Saved: {visible(`${saved.embeddingModel}, ${saved.vectorRedis}, strictness ${saved.strictness}, TTL ${saved.ttlMs} ms`)}</span>
       </div>

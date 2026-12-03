@@ -29,7 +29,7 @@ export default function LimitsPage({ lab }) {
         <p data-testid="limits-encoder-label">The encoder here is a {visible(info.encoder.label)}. It exists so a run is repeatable and a test is stable. Do not read a score here as how a real embedding model would rate the pair.</p>
       </Card>
       <OpenQuestions items={info.openQuestions} />
-      <Card tone={info.realAvailable ? "ok" : "neutral"} kicker="Real mode" title={info.realAvailable ? "Real is on offer: through your Privilege LLM gateway" : "Real is off: its settings are not complete"} testId="limits-real">
+      <Card tone={info.realAvailable ? "ok" : "neutral"} kicker="Real mode" title={info.realAvailable ? "Real is on offer: through your Privilege AI Gateway" : "Real is off: its settings are not complete"} testId="limits-real">
         {info.realAvailable
           ? <p data-testid="limits-real-reason">Both settings are in this lab's .env, so the header's Real button works. The Ask panel on the Cache page sends two prompts through the gateway; everything it shows is something it observed.</p>
           : <p data-testid="limits-real-reason">{visible(info.realReason)}</p>}

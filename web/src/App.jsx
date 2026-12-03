@@ -3,7 +3,6 @@ import TopMenu, { applyFontSize } from "./top-menu/TopMenu.jsx";
 import TalkTrackDialog from "./talk-track/TalkTrackDialog.jsx";
 import AboutDialog from "./about/AboutDialog.jsx";
 import ModeModal from "./mode-modal/ModeModal.jsx";
-import ModeToggle from "./components/ModeToggle.jsx";
 import PresenterSay from "./components/PresenterSay.jsx";
 import useLab from "./hooks/useLab";
 import CachePage from "./pages/CachePage.jsx";
@@ -14,15 +13,15 @@ import { visible } from "./safeText";
 import { FORGOTTEN_EVENT } from "./workspace";
 
 export const PAGES = [
-  { id: "cache", label: "Semantic cache", View: CachePage },
+  { id: "cache", label: "Semantic cache", short: "Cache", View: CachePage },
   { id: "diagram", label: "Diagram", View: DiagramPage },
-  { id: "stories", label: "Stories and talk track", View: StoriesPage },
-  { id: "limits", label: "Limits (UNVERIFIED)", View: LimitsPage },
+  { id: "stories", label: "Stories and talk track", short: "Stories", View: StoriesPage },
+  { id: "limits", label: "Limits (UNVERIFIED)", short: "Limits", View: LimitsPage },
 ];
 // The Real-or-mock modal's lines (it replaces the old simulation banner). The server still sends its own `banner` in /api/info (server tests and the doctor pin it); the page no longer reads it.
 export const MODE_LINES = {
   mock: "Everything here is simulated: a mock gateway, a stand-in encoder that is NOT a real embedding model, a vector store stand-in, a mock model and a lab clock, with no network call. Two sources only: the 2026-11-21 release notes (the key settings) and the 2026-11-23 deck (the scope limits of the cache, a Ping claim UNVERIFIED on our tenant, not modelled here). Everything else is this lab's own model and UNVERIFIED.",
-  real: "Real sends your prompts through your Privilege LLM gateway, with the llm-scoped key from this lab's own .env, and shows only what it observed: the status, the time, the answer and a few headers. It never calls a call a hit or a miss unless a header in its response says so: beyond one sentence in the 2026-11-21 release notes and what the Limits page lists as observed once, what this lab says about the cache is its own model (a Ping claim, UNVERIFIED on our tenant). The Mock engine on the same page stays simulated: its HIT and MISS, scores and Usage are this lab's own model, and its encoder is not a real embedding model.",
+  real: "Real sends your prompts through your Privilege AI Gateway, with the llm-scoped key from this lab's own .env, and shows only what it observed: the status, the time, the answer and a few headers. It never calls a call a hit or a miss unless a header in its response says so: beyond one sentence in the 2026-11-21 release notes and what the Limits page lists as observed once, what this lab says about the cache is its own model (a Ping claim, UNVERIFIED on our tenant). The Mock engine on the same page stays simulated: its HIT and MISS, scores and Usage are this lab's own model, and its encoder is not a real embedding model.",
 };
 // One line per page above the content.
 const PAGE_INTRO = {
@@ -88,6 +87,17 @@ export default function App() {
 
   const { source, story, info } = lab;
   const View = PAGES.find((p) => p.id === page).View;
+  // The tabs are drawn twice: in the bar, and again in the phone menu sheet (TopMenu's children). A narrow bar shows the short label; the name stays full.
+  const tabLinks = PAGES.map((p) => (
+    <a key={p.id} href={`#${p.id}`} aria-label={p.short ? p.label : undefined} title={p.short ? p.label : undefined} aria-current={page === p.id ? "page" : undefined} onClick={(e) => { e.preventDefault(); select(p.id); }}>
+      <span className={p.short ? "nav-label__full" : undefined}>{p.label}</span>
+      {p.short && <span className="nav-label__short" aria-hidden="true">{p.short}</span>}
+    </a>
+  ));
+  const realOff = info ? info.realAvailable === false : false;
+  const realWhy = info?.realReason || "Real is not available. Mock keeps working.";
+  const verticals = story ? story.verticals.map((v) => v.id) : ["airlines"];
+  const vertical = lab.vertical || story?.vertical || "airlines";
   // The stored run is { kind, id, played, runId, trace }: a scenario run names its scenario in `id`.
   const sc = lab.last?.kind === "scenario" ? story?.stories.find((s) => s.scenario === lab.last.id) : null;
   const say = !story ? [] : page === "cache" ? story.talkTrack.filter((x) => x.id === (sc ? sc.id : "before-you-start")) : story.talkTrack.filter((x) => (PRESENTER_TALK[page] || []).includes(x.id));
@@ -97,14 +107,14 @@ export default function App() {
       <header className="shell-bar">
         <span className="shell-brand">
           <span className="shell-logo" aria-hidden="true">PSC</span>
-          <h1>{visible(story?.name || "Privilege Semantic Cache LAB")}</h1>
-          {source && <span className="shell-badge" data-testid="mode" title={source === "real" ? "Real: the Ask panel sends prompts to the Privilege LLM gateway you configured. The Mock engine stays simulated." : "Mock: nothing leaves this machine"}>{source === "real" ? "Real" : "Mock"}</span>}
+          <h1 title={visible(story?.name || "Privilege Semantic Cache LAB")}>{visible(story?.name || "Privilege Semantic Cache LAB")}</h1>
+          {source && <span className="mode-chip" data-mode={source} data-testid="mode" title={source === "real" ? "Real: the Ask panel sends prompts to the Privilege AI Gateway you configured. The Mock engine stays simulated." : "Mock: nothing leaves this machine"}>{source === "real" ? "Real" : "Mock"}</span>}
         </span>
-        <nav className="shell-nav" aria-label="Lab sections">
-          {PAGES.map((p) => <a key={p.id} href={`#${p.id}`} aria-current={page === p.id ? "page" : undefined} onClick={(e) => { e.preventDefault(); select(p.id); }}>{p.label}</a>)}
-        </nav>
+        <nav className="shell-nav shell-bar__nav" aria-label="Lab sections">{tabLinks}</nav>
         <TopMenu
-          vertical={{ value: lab.vertical || story?.vertical || "airlines", onChange: pickVertical, options: story ? story.verticals.map((v) => v.id) : ["airlines"] }}
+          // Rule 19: the server decides what a mode switch does (POST /api/mode with exactly { source }).
+          mode={{ value: source || "mock", onChange: switchMode, realAvailable: !realOff, realHint: realOff ? realWhy : "Real: the Ask panel sends your prompts to your Privilege AI Gateway (owner-run)", realHintAlways: true }}
+          vertical={{ value: vertical, onChange: pickVertical, options: verticals }}
           theme={{ value: theme, onChange: pickTheme }}
           fontSize={{ value: fontStep, onChange: setFontStep }}
           present={{ active: presenter, onToggle: () => setPresenter((v) => !v), label: "Presenter (P)" }}
@@ -113,8 +123,17 @@ export default function App() {
           version={info?.version ? `v${info.version}` : null}
           onVersion={() => setAboutOpen((v) => !v)}
           onReset={reset}
-          extra={<ModeToggle source={source || "mock"} info={info} onSwitch={switchMode} />}
-        />
+        >
+          <div className="sheet__nav" aria-label="Menu sections">
+            {tabLinks}
+            <label className="sheet__vertical">Vertical
+              <select aria-label="Vertical menu" data-testid="sheet-vertical-select" value={vertical} onChange={(e) => pickVertical(e.target.value)}>
+                {verticals.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            </label>
+          </div>
+        </TopMenu>
+        {realOff && <span className="sr-only" data-testid="real-reason">{realWhy}</span>}
       </header>
       <main className="page">
         {lab.modeError && <p className="field-error" role="alert" data-testid="mode-error-banner">{lab.modeError}</p>}
@@ -136,7 +155,7 @@ export default function App() {
           {lab.error && !story ? null : !story || !info ? <p className="muted" role="status">Loading...</p> : <View key={`${page}-${lab.epoch}`} lab={lab} />}
         </div>
       </main>
-      <ModeModal mode={source} lines={MODE_LINES} storageKey="psc-mode" />
+      <ModeModal mode={info ? source : null} lines={MODE_LINES} storageKey="psc-mode" />
       <AboutDialog isOpen={aboutOpen} onClose={() => setAboutOpen(false)} info={info} version={info?.version ? `v${info.version}` : ""} />
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={(story?.talkTrack ?? []).map((t) => ({ ...t, title: visible(t.title), say: visible(t.say) }))} />
     </div>
