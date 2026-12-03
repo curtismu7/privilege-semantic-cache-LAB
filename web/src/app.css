@@ -50,9 +50,6 @@ html { font-size: var(--fs, 16px); }
 /* Tablet: the tabs take their own row under the name and the tools. */
 @media (min-width: 600px) and (max-width: 899px) { .shell-bar .shell-nav { order: 3; flex: 0 0 100%; } }
 @media (max-width: 599px) { .shell-bar { flex-wrap: nowrap; } }
-/* SHARED DEFECT, remove when shared/standalone-ui.css is fixed: its button[aria-disabled="true"] rule paints the locked Real
-   button a light surface in the light theme, under the bar's near-white text, so the word disappears. */
-.shell-bar .seg button[aria-disabled="true"] { background: transparent; color: var(--on-box); }
 /* The lab's form-label spacing must not push the header's Vertical control down. */
 .shell-bar label { margin: 0; }
 /* The shared focus ring is too dim on the dark bar; the bar's own text colour is not. */

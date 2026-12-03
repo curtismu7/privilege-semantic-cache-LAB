@@ -22,7 +22,7 @@ State at the end: **NOT COMPLETE: parked items below**
 ## Parked
 
 1. **Diagram box labels** "Gateway" and "Gateway returns the answer" (and the group and edge text): `server/diagrams/semantic-cache.json` is a byte copy from diagram-studio; rename it there, re-export and re-pin.
-2. **Shared defect, worked around in `web/src/app.css`:** `shared/standalone-ui.css` `button[aria-disabled="true"]` makes the locked Real button unreadable in the light theme on the dark bar. Fix it in the shared sheet, then delete the lab rule.
+2. **Fixed, no longer parked:** the locked Real button that was unreadable in the light theme is fixed in `shared/standalone-ui.css` (AI-DEMO-Standalone #887, re-copied here); the lab override is removed.
 3. **Shared CSS this lab cannot change:** `run-observability.css` has side stripes, 12px text and uppercase tracked labels (rules S1, T5, step 2f), and `gateway-trace.css` fills its step-number circles red.
 4. **Shared panel wording:** the run-observability panel says "agent gateway" and shows an "Agent gateway" layer; the standard retires that label, and this lab has no such hop.
 5. **Shared header:** with the phone menu open, axe reports `label-content-name-mismatch` on the A− and A+ buttons, and the Help link there is unpadded.
