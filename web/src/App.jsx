@@ -128,6 +128,7 @@ export default function App() {
           fontSize={{ value: fontStep, onChange: setFontStep }}
           present={{ active: presenter, onToggle: () => setPresenter((v) => !v), label: "Presenter (P)" }}
           talkTrack={{ active: talkOpen, onToggle: () => setTalkOpen((v) => !v) }}
+          shelf
           help={{ href: "https://github.com/curtismu7/privilege-semantic-cache-LAB#readme" }}
           version={info?.version ? `v${info.version}` : null}
           onVersion={() => setAboutOpen((v) => !v)}

@@ -24,6 +24,14 @@ const raw = (method, p, headers) => new Promise((resolve, reject) => {
 });
 beforeEach(async () => { await post('/api/reset'); });
 
+test('GET /api/shelf answers the Demo Shelf URL from SHELF_URL (trailing slash trimmed), and null when unset', async () => {
+  const { server: s2, url } = await startHttpServer({ port: 0, host: '127.0.0.1', app: createApp({ env: { LAB_ALLOWED_HOSTS: 'lab.example', SHELF_URL: 'https://shelf.example:8443/demo-shelf/' }, customer: validateConfig({}), log: () => {} }) });
+  try {
+    assert.deepEqual(await (await fetch(`${url.replace(/\/$/, '')}/api/shelf`)).json(), { shelfUrl: 'https://shelf.example:8443/demo-shelf' });
+  } finally { await new Promise((r) => s2.close(r)); }
+  assert.deepEqual(await (await fetch(`${base}/api/shelf`)).json(), { shelfUrl: null });
+});
+
 test('GET /api/health is demo-health/1 and ready', async () => {
   const j = await (await fetch(`${base}/api/health`)).json();
   assert.equal(j.schema, 'demo-health/1');
