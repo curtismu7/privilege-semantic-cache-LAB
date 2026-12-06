@@ -3,7 +3,7 @@
   "label": "Airlines",
   "source": "invented example; no customer data",
   "cast": {
-    "castBrand": "AirGuard Airlines",
+    "castBrand": "the shared airline brand (filled from AIRLINE.name by the loader)",
     "castApp": "the passenger-chat assistant",
     "castTask": "summarising the open rebooking cases for the week",
     "castKey": "passenger-chat-key",
