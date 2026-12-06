@@ -4,6 +4,7 @@ import { MODE_LINES } from "../App.jsx";
 import { validateConfig } from "../../../server/src/customer.js";
 import { jsonResponse } from "./harness.js";
 import aboutSource from "../about/AboutDialog.jsx?raw";
+import { AIRLINE, RETIRED_AIRLINE_NAMES } from "../../../server/src/brand/airlineBrand.js";
 import { nav, screen, text, useLabHarness, waitFor, within } from "./util.jsx";
 
 const h = useLabHarness();
@@ -120,7 +121,7 @@ describe("shell: mode modal, mode toggle, presenter, talk track, reset", () => {
     const user = await h.mount();
     await user.click(screen.getByTestId("talk-track-toggle"));
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getAllByText(/AirGuard Airlines/).length).toBeGreaterThan(0);
+    expect(dialog.textContent).toContain(`The story is told for ${AIRLINE.name}, an invented example.`);
     expect(dialog.textContent).toMatch(/A paraphrase above the strictness is a hit, and the score is shown/);
     expect(dialog.textContent).not.toMatch(/\{\{/);
   });
@@ -141,14 +142,20 @@ describe("shell: mode modal, mode toggle, presenter, talk track, reset", () => {
     expect(h.lab.calls.some((c) => c.path === "/api/reset" && c.method === "POST")).toBe(true);
   });
 
-  it("the default Semantic cache page's intro names AirGuard Airlines; another vertical's intro names its own brand", async () => {
+  it("the default Semantic cache page's intro names the shared airline; another vertical's intro names its own brand", async () => {
     const user = await h.mount();
-    await waitFor(() => expect(text("head-intro")).toMatch(/In this story the key serves the passenger-chat assistant at AirGuard Airlines\./));
+    await waitFor(() => expect(text("head-intro")).toContain(`In this story the key serves the passenger-chat assistant at ${AIRLINE.name}.`));
+    for (const retired of RETIRED_AIRLINE_NAMES) expect(text("head-intro")).not.toContain(retired);
     await user.selectOptions(screen.getByTestId("vertical-select"), "finance");
     await waitFor(() => expect(text("head-intro")).toMatch(/at Fabrikam Bank\./));
-    expect(text("head-intro")).not.toMatch(/AirGuard/);
+    expect(text("head-intro")).not.toContain(AIRLINE.name);
     await nav(user, "Diagram");
     expect(text("head-intro")).not.toMatch(/In this story/);
+  });
+
+  it("a customer's explicit airline brand override still reaches the rendered intro", async () => {
+    await h.mount({ customer: validateConfig({ cast: { brand: "Acme Air" } }) });
+    await waitFor(() => expect(text("head-intro")).toContain("In this story the key serves the passenger-chat assistant at Acme Air."));
   });
 
   it("every page has a first-level heading and the page's own intro line", async () => {
